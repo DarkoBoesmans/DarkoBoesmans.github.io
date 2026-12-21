@@ -1,34 +1,42 @@
-// Featured Work: screenshots left (1fr), sticky text right (1.618fr).
+// Featured Work: 16:9 covers on the left (1.618fr, golden ratio), sticky text panel on the right (1fr).
+// The panel follows the cover that has crossed the middle of the screen (scripts/work.ts).
 @use '../settings/tokens' as *;
 @use '../tools/mixins' as *;
 
 .c-work {
-  background: var(--green);
-  color: var(--cream);
-
   &__head {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 16px 40px;
-    margin-bottom: clamp(32px, 7vh, 80px);
+    gap: 16px 48px;
+    margin-bottom: clamp(32px, 6vh, 64px);
   }
 
   &__title {
-    font-size: clamp(41px, 6vw, 103px);
-    letter-spacing: -0.03em;
+    @include display(clamp(48px, 7vw, 120px));
   }
 
   &__intro {
-    max-width: 34ch;
-    font-size: clamp(15px, 1.1vw, 18px);
+    max-width: 36ch;
+    color: var(--muted);
+    font-size: clamp(17px, 1.25vw, 20px);
+  }
+
+  &__layout {
+    display: grid;
+    gap: clamp(28px, 4vw, 64px);
+    grid-template-columns: minmax(0, 1fr);
+
+    @include from($bp-lg) {
+      grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr);
+    }
   }
 
   &__shots {
     display: flex;
     flex-direction: column;
-    gap: clamp(40px, 16vh, 180px);
+    gap: clamp(40px, 12vh, 140px);
   }
 
   &__shot {
@@ -37,22 +45,80 @@
     gap: 20px;
   }
 
-  &__image {
-    display: grid;
-    place-items: center;
-    aspect-ratio: 0.8;
+  // Until there is a screenshot: the project name set large on a gold plane.
+  &__cover {
+    justify-content: space-between;
     overflow: hidden;
-    border-radius: $radius;
-    background: rgb(244 241 234 / 0.1);
-    font-size: 15px;
+    aspect-ratio: 16 / 9;
+    padding: 0;
+    container-type: inline-size;
 
     img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: top;
+      transition: scale 700ms $ease;
     }
   }
 
+  // A cover with a live site: hover zooms the screenshot a touch and slides up a "Visit" tag.
+  &__cover--link {
+    text-decoration: none;
+
+    &:hover img {
+      scale: 1.04;
+    }
+
+    &:focus-visible {
+      outline-offset: -10px;
+    }
+  }
+
+  &__visit {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: var(--black);
+    color: var(--white);
+    opacity: 0;
+    translate: 0 12px;
+    transition:
+      opacity 300ms $ease,
+      translate 300ms $ease;
+
+    @include mono(13px);
+
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  &__cover--link:hover &__visit,
+  &__cover--link:focus-visible &__visit {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  &__type {
+    padding: clamp(18px, 2vw, 28px) clamp(18px, 2vw, 28px) 0;
+    font-family: var(--font-display);
+    font-size: 11cqi;
+    font-weight: 800;
+    font-stretch: 78%;
+    line-height: 0.88;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+  }
+
+  &__note {
+    padding: clamp(18px, 2vw, 28px);
+    font-size: 15px;
+  }
+
+  // Phones and tablets: text under each cover. From $bp-lg the sticky panel takes over.
   &__caption {
     display: flex;
     flex-direction: column;
@@ -63,32 +129,75 @@
     }
   }
 
-  &__num {
-    color: var(--gold);
-    font-family: var(--font-display);
-    font-size: 41px;
-    font-style: italic;
-    font-weight: 900;
-    line-height: 0.85;
-
-    &--large {
-      font-size: clamp(72px, 10vw, 160px);
-      letter-spacing: -0.04em;
-    }
-  }
-
   &__name {
     font-size: clamp(29px, 7vw, 41px);
 
     &--large {
-      font-size: clamp(35px, 4.6vw, 86px);
-      letter-spacing: -0.03em;
+      @include display(clamp(40px, 5vw, 88px));
     }
   }
 
   &__desc {
     max-width: 52ch;
-    font-size: clamp(16px, 1.25vw, 21px);
+    font-size: clamp(17px, 1.3vw, 21px);
+  }
+
+  &__tags {
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  // Panel details: position in the list, what it is and what I did, the stack as chips.
+  &__count {
+    color: var(--muted);
+
+    @include mono(14px);
+
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 32px;
+    padding-block: 12px;
+    border-block: 2px solid var(--ink);
+
+    div {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    dt {
+      color: var(--muted);
+
+      @include mono(12px);
+
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    dd {
+      font-weight: 600;
+    }
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    li {
+      padding: 5px 12px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+
+      @include mono(13px);
+
+      font-weight: 600;
+    }
   }
 
   &__aside {
@@ -96,12 +205,13 @@
 
     @include from($bp-lg) {
       position: sticky;
-      top: 104px;
+      top: $nav-h + 40px;
+      align-self: start; // a grid item stretched to the full row height has nowhere to stick
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 40px;
-      min-height: calc(100vh - 150px);
+      min-height: calc(100vh - #{$nav-h} - 80px);
     }
   }
 
@@ -109,6 +219,7 @@
     display: grid;
   }
 
+  // All panels share one grid cell; only the active one is visible.
   &__panel {
     grid-area: 1 / 1;
     display: flex;
@@ -118,8 +229,8 @@
     visibility: hidden;
     transform: translateY(28px);
     transition:
-      opacity 450ms $ease-out,
-      transform 700ms $ease-out,
+      opacity 450ms $ease,
+      transform 700ms $ease,
       visibility 0s linear 450ms;
 
     &.is-active {
@@ -127,8 +238,8 @@
       visibility: visible;
       transform: none;
       transition:
-        opacity 600ms $ease-out 120ms,
-        transform 800ms $ease-out 120ms,
+        opacity 600ms $ease 120ms,
+        transform 800ms $ease 120ms,
         visibility 0s;
     }
 
@@ -137,37 +248,34 @@
     }
   }
 
+  // Index of all projects, one per line: five names never fit side by side.
   &__markers {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
   }
 
   &__marker {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-    min-height: 56px;
-    padding: 12px 0 0;
+    min-height: 44px;
+    padding: 8px 0 8px 16px;
     border: 0;
-    border-top: 3px solid rgb(244 241 234 / 0.3);
+    border-left: 3px solid var(--hairline);
     background: none;
-    color: rgb(244 241 234 / 0.78);
+    color: var(--muted);
     font-size: 15px;
     line-height: 1.25;
     text-align: left;
     transition:
-      color 200ms linear,
-      border-color 300ms linear;
+      color $switch $ease,
+      border-color $switch $ease;
 
     &:hover,
     &.is-active {
-      color: var(--cream);
+      color: var(--ink);
     }
 
     &.is-active {
-      border-top-color: var(--gold);
+      border-left-color: var(--work);
     }
   }
 }

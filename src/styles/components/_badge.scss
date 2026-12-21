@@ -1,0 +1,331 @@
+// Badge: a physical access pass. V-shaped gold lanyard, metal ring and clip, a clear plastic sleeve with a
+// zip seal and punched slot, and inside it the printed card: green band, photo with two rotating rings, barcode.
+// Real depth: four edge layers behind the sleeve (translateZ), and a floor shadow that slides the other way
+// when the card tilts.
+// Three motions, three properties, so they never fight: sway = rotate (wrapper), parallax = translate
+// (wrapper), tilt = transform (card, set by scripts/badge.ts).
+@use '../settings/tokens' as *;
+@use '../tools/mixins' as *;
+
+.c-badge {
+  position: relative;
+  width: 100%; // without it the wrapper shrinks to the lanyard's width and squeezes the card
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: start;
+  transform-origin: 50% 0;
+  animation: c-badge-sway 7s ease-in-out infinite alternate;
+
+  // On load (right after the loader): the pass blows in from the left on its lanyard, swings past
+  // the middle a few times, settles, then keeps a gentle sway.
+  .is-loaded & {
+    animation:
+      c-badge-blow 2200ms both,
+      c-badge-sway 7s 2200ms ease-in-out infinite alternate;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none !important;
+  }
+
+  // 560 tall, mostly above the screen: only the bottom (the V and the ring) shows.
+  &__lanyard {
+    flex: none;
+    width: 220px;
+    height: 560px;
+    margin-top: calc(-560px + clamp(110px, 18vh, 190px));
+    overflow: visible;
+  }
+
+  &__strap {
+    stroke: var(--work);
+    stroke-width: 26;
+    filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.25));
+  }
+
+  &__strap-text {
+    fill: var(--black);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    dominant-baseline: central;
+  }
+
+  &__ring-metal {
+    fill: none;
+    stroke: #b9b6ad;
+    stroke-width: 5;
+  }
+
+  &__clip {
+    width: 30px;
+    height: 34px;
+    margin: -8px 0 -14px;
+    border-radius: 6px 6px 10px 10px;
+    background: linear-gradient(90deg, #7d7b76, #e4e2dc 45%, #8e8c86);
+    box-shadow: 0 3px 6px rgb(0 0 0 / 0.35);
+    z-index: 2;
+  }
+
+  &__card {
+    position: relative;
+    width: min(100%, 440px, calc((100svh - 290px) * 0.62)); // big, but the whole pass fits on screen
+    transform-style: preserve-3d;
+    transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 600ms $ease;
+
+    &.is-tilting {
+      transition: transform 90ms linear;
+    }
+  }
+
+  // The sleeve's thickness: pale, see-through copies stacked behind it.
+  &__edge {
+    position: absolute;
+    inset: 0;
+    border-radius: 26px;
+    background: rgb(220 228 224 / 0.55);
+    transform: translateZ(calc(var(--z) * -1.5px));
+  }
+
+  // Clear plastic holder: slightly milky, a bright rim, a zip seal across the top.
+  &__sleeve {
+    position: relative;
+    padding: 44px 12px 12px;
+    overflow: hidden;
+    border: 1.5px solid rgb(255 255 255 / 0.7);
+    border-radius: 26px;
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.42), rgb(255 255 255 / 0.16) 40%, rgb(255 255 255 / 0.3));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      inset 0 -3px 8px rgb(0 0 0 / 0.08);
+
+    // The zip seal.
+    &::before {
+      content: '';
+      position: absolute;
+      top: 34px;
+      right: 12px;
+      left: 12px;
+      height: 4px;
+      border-radius: 2px;
+      background: rgb(255 255 255 / 0.6);
+      box-shadow: 0 1px 0 rgb(0 0 0 / 0.12);
+    }
+  }
+
+  // The printed card inside the sleeve.
+  &__face {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--white);
+    color: var(--black);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.18);
+    container-type: inline-size;
+  }
+
+  // A long diagonal reflection on the plastic; it slides as the card tilts (--sx from badge.ts).
+  &__glare {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(115deg, transparent 38%, rgb(255 255 255 / 0.32) 46%, rgb(255 255 255 / 0.08) 52%, transparent 58%) var(--sx, 30%) 0 / 260% 100%;
+  }
+
+  &__shadow {
+    position: absolute;
+    bottom: -36px;
+    left: 50%;
+    width: 70%;
+    height: 40px;
+    margin-left: -35%;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 0.45);
+    filter: blur(18px);
+    translate: var(--shx, 0) 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  &__band {
+    display: flex;
+    justify-content: space-between;
+    padding: 18px 24px 16px;
+    background: var(--contact);
+    color: var(--white);
+
+    @include mono(14px);
+
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  // The punched hole in the sleeve, where the clip goes through.
+  &__slot {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    width: 70px;
+    height: 13px;
+    margin-left: -35px;
+    border-radius: 7px;
+    background: var(--contact);
+    box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.5);
+  }
+
+  &__photo {
+    position: relative;
+    width: 76%;
+    margin: 26px auto 0;
+    aspect-ratio: 1;
+
+    img {
+      position: absolute;
+      inset: 19%;
+      width: 62%;
+      height: 62%;
+      border: 4px solid var(--black);
+      border-radius: 50%;
+      background: var(--about);
+      object-fit: cover;
+    }
+  }
+
+  &__rings {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+  }
+
+  &__ring {
+    transform-box: view-box;
+    transform-origin: 50% 50%;
+    animation: c-badge-spin 40s linear infinite;
+
+    &--dash {
+      fill: none;
+      stroke: var(--about);
+      stroke-dasharray: 2 7;
+      stroke-linecap: round;
+      stroke-width: 2.5;
+      animation-duration: 70s;
+      animation-direction: reverse;
+    }
+
+    &--text {
+      fill: var(--black);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  &__name {
+    margin: 10px 24px 0;
+    font-size: 19cqi;
+    line-height: 0.84;
+  }
+
+  &__role {
+    margin: 14px 24px 0;
+
+    @include mono(14px);
+  }
+
+  &__mail {
+    align-self: flex-start;
+    margin: 8px 24px 0;
+    color: var(--contact);
+    font-weight: 600;
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+  }
+
+  &__foot {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-top: 22px;
+    padding: 16px 24px 20px;
+    border-top: 2px dashed rgb(21 19 17 / 0.22);
+
+    @include mono(12px);
+
+    text-transform: uppercase;
+  }
+
+  &__barcode {
+    flex: 1;
+    height: 38px;
+    fill: var(--black);
+  }
+
+  // Plastic sheen: a soft highlight that follows the cursor over the card.
+  &__sheen {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at var(--sx, 30%) var(--sy, 0%), rgb(255 255 255 / 0.6), transparent 45%);
+    mix-blend-mode: soft-light;
+  }
+}
+
+@keyframes c-badge-sway {
+  from {
+    rotate: -1.2deg;
+  }
+
+  to {
+    rotate: 1.2deg;
+  }
+}
+
+// A damped swing: in from far left, past the middle, back, smaller each time.
+@keyframes c-badge-blow {
+  0% {
+    transform: translate(-80vw, -6vh) rotate(-42deg);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+
+  42% {
+    transform: translate(2vw, 0) rotate(15deg);
+    animation-timing-function: ease-in-out;
+  }
+
+  60% {
+    transform: translate(-0.6vw, 0) rotate(-8deg);
+    animation-timing-function: ease-in-out;
+  }
+
+  75% {
+    transform: rotate(4.5deg);
+    animation-timing-function: ease-in-out;
+  }
+
+  88% {
+    transform: rotate(-2deg);
+    animation-timing-function: ease-in-out;
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes c-badge-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

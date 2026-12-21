@@ -1,0 +1,9 @@
+---
+// Darko's own DB monogram (public/favicon.svg), drawn as a mask so it takes the text colour it sits in.
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<span class:list={['c-mark', className]} aria-hidden="true"></span>

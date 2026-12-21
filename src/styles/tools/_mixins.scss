@@ -1,4 +1,4 @@
-// TOOLS — mixins only, no CSS output.
+// TOOLS: mixins only, no CSS output.
 @use '../settings/tokens' as *;
 
 @mixin from($bp) {
@@ -13,10 +13,30 @@
   }
 }
 
+// Bricolage Grotesque, heavy, condensed and in ALL CAPS: the poster voice.
+// Pair a solid part with a .u-outline part for the second half of a title.
 @mixin display($size) {
   font-family: var(--font-display);
-  font-weight: 900;
   font-size: $size;
-  line-height: 0.94;
-  letter-spacing: -0.025em;
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 0.88;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+// Mono data, like the print on an event badge.
+@mixin mono($size: 13px) {
+  font-family: var(--font-mono);
+  font-size: $size;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+// Small text for field names and captions. Sentence case, no tracking.
+@mixin label {
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.3;
 }

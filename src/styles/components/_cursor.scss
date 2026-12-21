@@ -1,4 +1,4 @@
-// Custom cursor (desktop only). State classes are set on <html> by pointer.ts.
+// Custom cursor (desktop only), from the first portfolio: green dot, ring that turns gold on links. State classes are set on <html> by pointer.ts.
 @use '../settings/tokens' as *;
 
 .has-cursor,
@@ -33,7 +33,7 @@
     width: 8px;
     height: 8px;
     margin: -4px 0 0 -4px;
-    background: var(--green);
+    background: var(--contact);
     transition: opacity 200ms linear;
   }
 
@@ -41,12 +41,12 @@
     width: 36px;
     height: 36px;
     margin: -18px 0 0 -18px;
-    border: 2px solid var(--green);
+    border: 2px solid var(--contact);
     transition:
       opacity 200ms linear,
-      width 300ms $ease-spring,
-      height 300ms $ease-spring,
-      margin 300ms $ease-spring,
+      width 300ms $ease,
+      height 300ms $ease,
+      margin 300ms $ease,
       background-color 200ms linear,
       border-color 200ms linear;
   }
@@ -65,7 +65,7 @@
     width: 64px;
     height: 64px;
     margin: -32px 0 0 -32px;
-    border-color: var(--gold);
+    border-color: var(--work);
     background: rgb(217 155 67 / 0.22);
   }
 
@@ -78,11 +78,21 @@
   .cursor-link &__dot,
   .cursor-dark &__dot,
   [data-theme='dark'] &__dot {
-    background: var(--gold);
+    background: var(--work);
   }
 
   .cursor-dark &__ring,
   [data-theme='dark'] &__ring {
-    border-color: var(--gold);
+    border-color: var(--work);
+  }
+
+  // On gold (the route, gold halls): ink cursor, so it stays visible. Last, so it wins.
+  .cursor-ink &__dot {
+    background: var(--black);
+  }
+
+  .cursor-ink &__ring {
+    border-color: var(--black);
+    background: rgb(21 19 17 / 0.12);
   }
 }

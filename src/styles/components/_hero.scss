@@ -1,124 +1,155 @@
-// Hero: golden split (38.2% profile / 61.8% tiles) + bento grid.
+// Hero: the green venue. A soft spotlight follows the cursor (--spot-x/y, scripts/badge.ts).
+// Pass left at the golden ratio (38.2%), the paper floor plan right (61.8%).
 @use '../settings/tokens' as *;
 @use '../tools/mixins' as *;
 
 .c-hero {
-  display: flex;
-  flex-wrap: wrap;
-  gap: $gutter;
-  min-height: 100vh;
-  padding: $gutter;
+  position: relative;
+  overflow: hidden; // the lanyard starts above the screen
+  min-height: 100svh;
+  padding: 0 $page-pad clamp(40px, 6vh, 72px);
+  background:
+    radial-gradient(circle 620px at var(--spot-x, 25%) var(--spot-y, 35%), rgb(217 155 67 / 0.22), transparent 70%),
+    var(--contact);
+  color: var(--white);
 
-  > * {
-    min-width: min(320px, 100%);
-  }
+  &__stage {
+    display: grid;
+    gap: clamp(40px, 5vw, 80px);
+    grid-template-columns: minmax(0, 1fr);
+    max-width: $max;
+    margin-inline: auto;
 
-  &__profile {
-    position: relative;
-    flex: 1 1 calc(38.2% - 14px);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: clamp(20px, 4vh, 56px);
-    overflow: hidden;
-    padding: clamp(20px, 1.4vw, 24px);
-    border-radius: $radius-xl;
-    background: var(--green);
-  }
-
-  &__tab {
-    position: absolute;
-    top: -1px;
-    left: 0;
-    z-index: 2;
-    padding: clamp(8px, 1vw, 14px) clamp(16px, 2vw, 28px);
-    border-bottom-right-radius: $radius;
-    background: var(--page);
-    color: var(--text);
-    font-size: clamp(14px, 1.4vw, 20px);
-    font-weight: 700;
-    line-height: 1;
-  }
-
-  &__portrait {
-    margin-top: clamp(64px, 7vw, 84px);
-    aspect-ratio: 1;
-    overflow: hidden;
-    border: 6px solid var(--page);
-    border-radius: 50%;
-    background: var(--brown);
-
-    img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      scale: 1.08; // room for the parallax drift
+    @include from($bp-md) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr); // 38.2% / 61.8%
+      align-items: center;
+      min-height: 100svh;
     }
   }
 
-  &__name {
-    position: relative;
-    margin-top: clamp(-64px, -6vw, -28px);
-    color: var(--cream);
-    font-size: clamp(38px, 7vw, 86px);
-    line-height: 0.88;
-    letter-spacing: -0.03em;
-    -webkit-text-stroke: 3px var(--green);
-    paint-order: stroke fill;
-  }
-
-  &__email,
-  &__email:hover {
-    padding: 8px 0;
-    color: var(--cream);
-    font-size: clamp(15px, 1.5vw, 20px);
-    text-align: center;
-    text-decoration: underline;
-    text-underline-offset: 4px;
-    transition: text-underline-offset 200ms $ease-spring;
-  }
-
-  &__email:hover {
-    text-underline-offset: 7px;
-  }
-
-  &__main {
-    flex: 1 1 calc(61.8% - 14px);
+  &__pass {
     display: flex;
     flex-direction: column;
-    gap: $gutter;
+    align-items: center;
+    align-self: start;
+    gap: 48px;
   }
 
-  &__title {
-    @include display(clamp(35px, 5.2vw, 86px));
-    color: var(--ink-green);
-    text-wrap: balance;
+  // The plan: printed on paper, handed out at the door. Two faint fold creases, a hard drop shadow.
+  &__plan {
+    position: relative;
+    padding: clamp(16px, 2vw, 24px);
+    border-radius: 4px;
+    background:
+      linear-gradient(90deg, transparent calc(50% - 1px), rgb(21 19 17 / 0.06) 50%, transparent calc(50% + 1px)),
+      linear-gradient(transparent calc(50% - 1px), rgb(21 19 17 / 0.05) 50%, transparent calc(50% + 1px)),
+      var(--white);
+    color: var(--black);
+    box-shadow: 0 30px 60px -24px rgb(0 0 0 / 0.55);
+    rotate: -0.8deg;
+
+    @include from($bp-md) {
+      margin-block: clamp(48px, 10vh, 120px);
+    }
+  }
+
+  &__plan-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--black);
+
+    @include mono(12px);
+
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+
+  // Legend: what the colours on the plan mean (the same colours as everywhere on the site).
+  &__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 2px solid var(--black);
+
+    @include mono(12px);
+
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+  }
+
+  &__swatch {
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--black);
+
+    &--work {
+      background: var(--work);
+    }
+
+    &--about {
+      background: var(--about);
+    }
+
+    &--ink {
+      background: var(--black);
+    }
   }
 
   &__grid {
-    flex: 1;
     display: grid;
-    gap: $gutter;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-areas:
-      'avail front obs'
-      'creative work obs'
-      'stats social contact';
+    gap: 18px; // the corridors
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: 'front avail' 'obs obs' 'creative work' 'stats stats' 'social contact';
 
-    @include below($bp-md) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-template-areas: 'avail front' 'obs obs' 'creative work' 'stats social' 'contact contact';
+    @include from($bp-md) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(170px, 1fr));
+      grid-template-areas:
+        'front avail obs'
+        'creative work obs'
+        'stats social contact';
     }
 
     @include below($bp-sm) {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-areas: 'avail' 'front' 'obs' 'creative' 'work' 'stats' 'social' 'contact';
+      grid-template-areas: 'front' 'avail' 'obs' 'creative' 'work' 'stats' 'social' 'contact';
     }
   }
 
-  @each $area in avail, front, obs, creative, work, stats, contact {
+  &__big {
+    font-family: var(--font-display);
+    font-size: clamp(22px, 2.4vw, 40px);
+    font-weight: 800;
+    font-stretch: 80%;
+    line-height: 0.95;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+
+  @each $area in front, avail, obs, creative, work, stats, contact {
     &__#{$area} {
       grid-area: $area;
+    }
+  }
+
+  &__obs {
+    gap: 12px;
+
+    p {
+      font-size: clamp(15px, 1.15vw, 18px);
+      line-height: 1.45;
     }
   }
 
@@ -126,6 +157,10 @@
     grid-area: social;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: $gutter;
+    gap: 18px;
+
+    .c-booth {
+      padding-top: 22px;
+    }
   }
 }

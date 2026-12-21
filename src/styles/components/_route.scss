@@ -1,0 +1,258 @@
+// Route: the path from 1999 to now, on gold.
+// Default (phones, reduced motion, no JS): a vertical list along an ink line.
+// .is-horizontal (desktop, set by scripts/route.ts): a sticky screen whose track slides sideways.
+// Every dot is a button; hover, focus or .is-open shows the extra line (.c-route__more).
+@use '../settings/tokens' as *;
+@use '../tools/mixins' as *;
+
+$stop-w: 300px; // must match STOP_W in Route.astro
+$line-y: 70px;
+
+.c-route {
+  --outline-bg: var(--work);
+
+  position: relative;
+  padding-block: $section-pad;
+  background: var(--work);
+  color: var(--black);
+
+  &__head {
+    padding-inline: $page-pad;
+  }
+
+  &__title {
+    @include display(clamp(48px, 7vw, 128px));
+  }
+
+  &__intro {
+    max-width: 52ch;
+    margin-top: 16px;
+
+    @include mono(14px);
+  }
+
+  &__track {
+    padding: clamp(32px, 6vh, 64px) $page-pad 0;
+  }
+
+  &__line {
+    display: none;
+  }
+
+  &__stops {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    max-width: 560px;
+    padding-left: 30px;
+    border-left: 3px solid var(--black);
+  }
+
+  &__stop {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    p {
+      max-width: 28ch;
+    }
+  }
+
+  &__dot {
+    position: absolute;
+    top: -2px;
+    left: -46px;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--black) 0 6px, transparent 7px) var(--work);
+    box-shadow: inset 0 0 0 3px var(--black);
+    transition:
+      scale $switch $ease,
+      background-color $switch $ease;
+
+    &:hover,
+    &[aria-expanded='true'] {
+      scale: 1.25;
+      background-color: var(--white);
+    }
+
+    // A ping ring while hovered: "there is more here".
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -5px;
+      border: 2px solid var(--black);
+      border-radius: 50%;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    &:hover::after {
+      animation: c-route-ping 1s $ease infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &:hover::after {
+        animation: none;
+      }
+    }
+  }
+
+  &__when {
+    @include mono(13px);
+
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  &__name {
+    font-size: clamp(24px, 2.2vw, 34px);
+  }
+
+  // The extra line: hidden until the dot is hovered, focused or opened.
+  &__more {
+    display: none;
+    margin-top: 6px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--black);
+    color: var(--white);
+    font-size: 15px;
+  }
+
+  &__stop.is-open &__more {
+    display: block;
+  }
+
+  &__alongside {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 560px;
+    margin-top: 40px;
+    padding: 18px 22px;
+    border-radius: $radius;
+    background: var(--contact);
+    color: var(--white);
+  }
+
+  // ----- Desktop: sticky, sideways -----
+  &.is-horizontal {
+    padding-block: 0;
+  }
+
+  &.is-horizontal &__sticky {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  &.is-horizontal &__track {
+    position: relative;
+    display: grid;
+    grid-auto-columns: $stop-w;
+    grid-auto-flow: column;
+    width: max-content;
+    padding-top: 20px;
+  }
+
+  &.is-horizontal &__line {
+    position: absolute;
+    top: 20px;
+    left: $page-pad;
+    display: block;
+    overflow: visible;
+  }
+
+  &__path {
+    fill: none;
+    stroke-width: 4;
+    stroke-linecap: round;
+
+    &--ghost {
+      stroke: rgb(21 19 17 / 0.25);
+      stroke-dasharray: 3 9;
+    }
+
+    &--drawn {
+      stroke: var(--black);
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+  }
+
+  &.is-horizontal &__stops {
+    display: contents; // each stop becomes a column of the track grid
+  }
+
+  &.is-horizontal &__stop {
+    grid-row: 1;
+    min-height: 330px;
+    padding: 150px 32px 0 0;
+  }
+
+  // Dot centred on the line: x = 24 px into the stop, y = $line-y.
+  &.is-horizontal &__dot {
+    top: $line-y - 15px;
+    left: 24px - 15px;
+  }
+
+  // Desktop: the extra line fades in, with its space kept so nothing jumps.
+  &.is-horizontal &__more {
+    display: block;
+    opacity: 0;
+    translate: 0 6px;
+    transition:
+      opacity $switch $ease,
+      translate $switch $ease;
+  }
+
+  &.is-horizontal &__stop:hover &__more,
+  &.is-horizontal &__stop:focus-within &__more,
+  &.is-horizontal &__stop.is-open &__more {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  // The Chiro lane runs under the stops from 2017 (stop 6) to now. Its label slides along inside the
+  // lane (scripts/route.ts), so it stays in view while the stops pass above it.
+  &.is-horizontal &__alongside {
+    grid-row: 2;
+    grid-column: 6 / -1;
+    display: block;
+    max-width: none;
+    margin: 24px 0 0;
+    padding: 16px 0;
+    overflow: hidden;
+  }
+
+  &.is-horizontal &__lane-label {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    width: max-content;
+    max-width: 640px;
+    padding-inline: 22px;
+  }
+}
+
+@keyframes c-route-ping {
+  from {
+    opacity: 0.9;
+    scale: 0.8;
+  }
+
+  to {
+    opacity: 0;
+    scale: 1.7;
+  }
+}
