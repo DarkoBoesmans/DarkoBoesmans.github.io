@@ -1,5 +1,6 @@
 ---
 title: Wettelijke vermelding
+description: "Wie dit portfolio beheert en hoe je hem bereikt: Darko Boesmans, privépersoon in België, bereikbaar via e-mail."
 updated: '2026-10-19'
 ---
 

@@ -1,5 +1,6 @@
 ---
 title: Cookie policy
+description: "This site sets no cookies. It only remembers your language and theme choice in your own browser, and only after you pick one."
 updated: '2026-10-19'
 ---
 

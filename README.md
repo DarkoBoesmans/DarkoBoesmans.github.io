@@ -30,7 +30,8 @@ bun run preview   # serve the production build
 ```
 .github/workflows/   deploy.yml: build with Bun, publish to GitHub Pages
 docs/                compliance.md: legal and accessibility checklist
-public/              favicons, images, robots.txt (copied as-is)
+public/              favicon, apple-touch-icon, images (incl. og-en/og-nl share images), robots.txt
+tools/og/            og.html + render.mjs: regenerates the share images and the touch icon
 src/
   components/        one .astro file per section (Hero, About, Work, Contact, …)
   data/              media.ts: project tags and screenshot paths
@@ -52,17 +53,19 @@ Styles follow **[ITCSS](https://benmarshall.me/itcss/)** layers, imported in ord
 | Tools | `tools/` | | mixins only, no CSS output |
 | Generic | `generic/` | | reset |
 | Elements | `elements/` | | bare HTML elements |
-| Objects | `objects/` | `o-` | layout without looks (container, golden-ratio split) |
+| Objects | `objects/` | `o-` | layout without looks (container) |
 | Components | `components/` | `c-` | one file per UI component |
 | Utilities | `utilities/` | `u-` | single-purpose helpers |
 
-Example: `.c-hero__portrait`, `.c-button--primary`, `.o-split--narrow-first`.
+Example: `.c-hero__portrait`, `.c-button--primary`, `.o-container`.
 
 ## Common edits
 
 - **Copy:** `src/i18n/en.ts` and `src/i18n/nl.ts`.
 - **Project screenshot:** add the file to `public/images/work/` and set `image` in `src/data/media.ts`.
 - **Colours or fonts:** `src/styles/settings/_tokens.scss`.
+- **Share image (link previews):** edit `tools/og/og.html`, then `bun tools/og/render.mjs` (once: `bunx playwright install chromium`). Platforms cache previews: refresh them in the LinkedIn Post Inspector or Facebook Sharing Debugger.
+- **SEO:** titles and descriptions in `src/i18n/*.ts` (`meta`) and in the front matter of `src/legal/**/*.md`. The sitemap is generated at build time.
 
 ## Deployment
 

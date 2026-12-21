@@ -1,5 +1,6 @@
 ---
 title: Legal notice
+description: "Who runs this portfolio and how to reach him: Darko Boesmans, a private individual in Belgium, contact by email."
 updated: '2026-10-19'
 ---
 

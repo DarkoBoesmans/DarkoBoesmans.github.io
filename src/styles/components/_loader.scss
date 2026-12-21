@@ -1,6 +1,6 @@
 // Loader: a pass is printed top to bottom (--p, 0 to 1) while the page loads; a print head runs over it.
 // Then the stamp lands (.is-granted) and the screen lifts away (.is-loaded).
-// Only shown while <html> has .is-loading; a CSS failsafe hides it after 4.5 s if the script never runs.
+// Only shown while <html> has .is-loading; a CSS failsafe hides it after 10 s if the script never runs (loader.ts gives up at 8 s).
 @use '../settings/tokens' as *;
 @use '../tools/mixins' as *;
 
@@ -18,7 +18,7 @@
 
   .is-loading & {
     display: flex;
-    animation: c-loader-failsafe 0s 4.5s forwards;
+    animation: c-loader-failsafe 0s 10s forwards;
   }
 
   .is-loaded & {

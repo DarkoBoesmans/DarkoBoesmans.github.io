@@ -1,5 +1,6 @@
 ---
 title: Cookiebeleid
+description: "Deze site zet geen cookies. Hij onthoudt alleen je taal en thema in je eigen browser, en pas nadat je er zelf een kiest."
 updated: '2026-10-19'
 ---
 

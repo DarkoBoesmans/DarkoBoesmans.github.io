@@ -10,7 +10,8 @@ interface Props {
 
 const { lang, variant } = Astro.props;
 const d = t(lang);
-const rest = Astro.url.pathname.replace(/^\/(en|nl)/, '') || '/';
+// Op de 404 (geen taalversie) wisselt de taal naar de homepagina.
+const rest = Astro.url.pathname.startsWith('/404') ? '/' : Astro.url.pathname.replace(/^\/(en|nl)/, '') || '/';
 ---
 
 <div class={`c-toggles c-toggles--${variant}`}>

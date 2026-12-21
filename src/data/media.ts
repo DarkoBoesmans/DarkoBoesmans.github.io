@@ -23,9 +23,9 @@ export const projects: Project[] = [
     slug: 'garderobe',
     tags: ['HTML', 'CSS', 'JavaScript'],
     image: '/images/work/garderobe.webp',
-    url: 'https://darkoboesmans.github.io/garderobe/darko/',
+    url: 'https://darkoboesmans.github.io/garderobe/',
   },
-  { slug: 'bosfeesten', tags: ['PHP', 'Bootstrap', 'AOS', 'CSS', 'HTML'] },
+  { slug: 'bosfeesten', tags: ['PHP', 'Bootstrap', 'AOS', 'CSS', 'HTML'], url: 'https://bosfeesten.chiropopov.be/' },
   { slug: 'chiro', tags: ['PHP', 'Bootstrap', 'AOS', 'CSS', 'HTML'] },
   { slug: 'portfolio', tags: ['Astro', 'TypeScript', 'SCSS', 'Bun'], url: 'https://github.com/DarkoBoesmans/DarkoBoesmans.github.io' },
 ];

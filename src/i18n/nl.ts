@@ -5,7 +5,8 @@ import type { Dict } from './index';
 export const nl: Dict = {
   meta: {
     title: 'Darko Boesmans | Design Engineer & Front-End Developer',
-    description: 'Portfolio van Darko Boesmans, design engineer en front-end developer uit België.',
+    description: 'Darko Boesmans, design engineer en front-end developer uit België. Websites die snel en toegankelijk zijn en net goed bewegen. Nu beschikbaar.',
+    imageAlt: 'Toegangspas van Darko Boesmans, design engineer en front-end developer, met de woorden Onmiddellijk beschikbaar',
   },
   skip: 'Naar de inhoud',
   nav: { label: 'Hoofdmenu', about: 'Over mij', work: 'Werk', contact: 'Contact' },
@@ -21,7 +22,7 @@ export const nl: Dict = {
     hall: 'Hal',
     fair: 'Designbeurs 2026',
     legend: { work: 'Werk', about: 'Over mij', contact: 'Contact', info: 'Info' },
-    avail: 'Beschikbaar voor nieuwe projecten',
+    avail: 'Onmiddellijk beschikbaar',
     front: 'Front-end',
     dev: 'Ontwikkeling',
     obs: 'Huidige obsessies',

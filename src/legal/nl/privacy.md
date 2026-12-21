@@ -1,5 +1,6 @@
 ---
 title: Privacybeleid
+description: "Wat er met je gegevens gebeurt op het portfolio van Darko Boesmans: geen cookies, geen tracking, het formulier opent enkel je eigen mailapp."
 updated: '2026-10-19'
 ---
 

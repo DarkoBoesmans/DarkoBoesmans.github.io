@@ -8,10 +8,11 @@ import { t, type Lang } from '../i18n';
 interface Props {
   lang: Lang;
   title: string;
+  description: string;
   updated: string;
 }
 
-const { lang, title, updated } = Astro.props;
+const { lang, title, description, updated } = Astro.props;
 const d = t(lang);
 const date = new Date(updated).toLocaleDateString(lang === 'nl' ? 'nl-BE' : 'en-GB', {
   day: 'numeric',
@@ -20,7 +21,7 @@ const date = new Date(updated).toLocaleDateString(lang === 'nl' ? 'nl-BE' : 'en-
 });
 ---
 
-<Base lang={lang} title={`${title} | Darko Boesmans`} description={title}>
+<Base lang={lang} title={`${title} | Darko Boesmans`} description={description}>
   <Nav lang={lang} always />
   <main id="main" class="o-section">
     <article class="c-legal">

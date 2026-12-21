@@ -1,5 +1,6 @@
 ---
 title: Privacy policy
+description: "What happens to your data on Darko Boesmans' portfolio: no cookies, no tracking, and the contact form only opens your own mail app."
 updated: '2026-10-19'
 ---
 

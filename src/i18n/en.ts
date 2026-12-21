@@ -3,7 +3,8 @@
 export const en = {
   meta: {
     title: 'Darko Boesmans | Design Engineer & Front-End Developer',
-    description: 'Portfolio of Darko Boesmans, design engineer and front-end developer from Belgium.',
+    description: 'Darko Boesmans, design engineer and front-end developer from Belgium. Websites that are fast, accessible and move just right. Available now.',
+    imageAlt: 'Access pass of Darko Boesmans, design engineer and front-end developer, with the words Immediately available',
   },
   skip: 'Skip to content',
   nav: { label: 'Main', about: 'About', work: 'Work', contact: 'Contact' },
@@ -19,7 +20,7 @@ export const en = {
     hall: 'Hall',
     fair: 'Design fair 2026',
     legend: { work: 'Work', about: 'About me', contact: 'Contact', info: 'Info' },
-    avail: 'Available for new projects',
+    avail: 'Immediately available',
     front: 'Front-end',
     dev: 'Development',
     obs: 'Current obsessions',

@@ -1,5 +1,6 @@
 ---
 title: Gebruiksvoorwaarden
+description: "De regels voor het gebruik van het portfolio van Darko Boesmans: wat je mag hergebruiken, wat van hem blijft en wat de site niet belooft."
 updated: '2026-10-19'
 ---
 

@@ -34,7 +34,8 @@ Status on 19 October 2026. This is a careful checklist, not legal advice.
 
 ## Open risks — your call
 
-1. **"Available For New Projects" while not registered.** In Belgium, regular paid freelance work requires registering as self-employed (KBO number via an ondernemingsloket, plus a social insurance fund; possible as a side activity next to your job). Until you register, consider "Open to new opportunities", or register before you accept paid work.
+1. **Decided 21 Dec 2026:** the hero now says "Immediately available" / "Onmiddellijk beschikbaar". Still true: register as self-employed before accepting paid work.
+   *Original note:* **"Available For New Projects" while not registered.** In Belgium, regular paid freelance work requires registering as self-employed (KBO number via an ondernemingsloket, plus a social insurance fund; possible as a side activity next to your job). Until you register, consider "Open to new opportunities", or register before you accept paid work.
 2. **Client work shown.** Confirm Chiro Popov / Bosfeesten are fine with their names, logos and screenshots on your portfolio.
 3. **Profile photo.** If someone else took it, you need their permission to publish it.
 4. **GitHub Pages.** GitHub's terms say Pages is not meant for running a business. A personal portfolio is fine.

@@ -10,12 +10,17 @@ interface Props {
   lang: Lang;
   title: string;
   description: string;
+  /** Foutpagina's: niet indexeren, geen canonical of taalvarianten. */
+  noindex?: boolean;
 }
 
-const { lang, title, description } = Astro.props;
+const { lang, title, description, noindex = false } = Astro.props;
 const d = t(lang);
 const site = Astro.site ?? Astro.url;
 const rest = Astro.url.pathname.replace(/^\/(en|nl)/, '') || '/';
+const url = new URL(Astro.url.pathname, site).href;
+// Share-afbeelding per taal (1200 × 630), gemaakt met tools/og/render.mjs.
+const image = new URL(`/images/og-${lang}.jpg`, site).href;
 ---
 
 <!doctype html>
@@ -25,30 +30,64 @@ const rest = Astro.url.pathname.replace(/^\/(en|nl)/, '') || '/';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={new URL(Astro.url.pathname, site).href} />
-    <meta name="theme-color" content="#121212" />
-    <!-- Link previews (LinkedIn, Slack, …) -->
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+    <meta name="theme-color" content="#0d0c0b" />
+    <meta name="author" content="Darko Boesmans" />
+    <!-- Link previews (WhatsApp, LinkedIn, Facebook, X, Slack, Teams) -->
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Darko Boesmans" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={new URL(Astro.url.pathname, site).href} />
-    <meta property="og:image" content={new URL('/images/profile.webp', site).href} />
+    {!noindex && <meta property="og:url" content={url} />}
+    <meta property="og:image" content={image} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={d.meta.imageAlt} />
     <meta property="og:locale" content={lang === 'nl' ? 'nl_BE' : 'en_GB'} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:locale:alternate" content={lang === 'nl' ? 'en_GB' : 'nl_BE'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    <meta name="twitter:image:alt" content={d.meta.imageAlt} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
     <script type="application/ld+json" set:html={JSON.stringify({
       '@context': 'https://schema.org',
-      '@type': 'Person',
-      name: 'Darko Boesmans',
-      jobTitle: 'Design engineer and front-end developer',
-      email: 'mailto:darkoboesmans@gmail.com',
-      url: new URL('/', site).href,
-      address: { '@type': 'PostalAddress', addressCountry: 'BE' },
-      sameAs: ['https://github.com/DarkoBoesmans', 'https://www.linkedin.com/in/darkoboesmans'],
+      '@graph': [
+        {
+          '@type': 'WebSite',
+          '@id': new URL('/#website', site).href,
+          name: 'Darko Boesmans',
+          url: new URL('/', site).href,
+          inLanguage: ['en', 'nl-BE'],
+          author: { '@id': new URL('/#person', site).href },
+        },
+        {
+          '@type': 'Person',
+          '@id': new URL('/#person', site).href,
+          name: 'Darko Boesmans',
+          jobTitle: 'Design engineer and front-end developer',
+          description: d.meta.description,
+          image: new URL('/images/profile.webp', site).href,
+          email: 'mailto:darkoboesmans@gmail.com',
+          url: new URL(`/${lang}/`, site).href,
+          address: { '@type': 'PostalAddress', addressCountry: 'BE' },
+          knowsLanguage: ['nl', 'en'],
+          knowsAbout: ['Front-end development', 'Web design', 'Accessibility', 'TypeScript', 'Astro', 'SCSS', 'Web animation'],
+          sameAs: ['https://github.com/DarkoBoesmans', 'https://www.linkedin.com/in/darkoboesmans'],
+        },
+      ],
     })} />
-    <link rel="alternate" hreflang="en" href={new URL(`/en${rest}`, site).href} />
-    <link rel="alternate" hreflang="nl-BE" href={new URL(`/nl${rest}`, site).href} />
-    <link rel="alternate" hreflang="x-default" href={new URL('/', site).href} />
+    {!noindex && (
+      <>
+        <link rel="alternate" hreflang="en" href={new URL(`/en${rest}`, site).href} />
+        <link rel="alternate" hreflang="nl-BE" href={new URL(`/nl${rest}`, site).href} />
+        <link rel="alternate" hreflang="x-default" href={new URL('/', site).href} />
+      </>
+    )}
     <script is:inline>
       document.documentElement.classList.add('js');
       // Loader: first visit in this session only, and never when the visitor asked for less motion.

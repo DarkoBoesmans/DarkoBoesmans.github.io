@@ -1,5 +1,6 @@
 ---
 title: Terms of use
+description: "The rules for using Darko Boesmans' portfolio: what you may reuse, what stays his, and what the site does not promise."
 updated: '2026-10-19'
 ---
 

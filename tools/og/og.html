@@ -1,0 +1,75 @@
+<!doctype html>
+<!-- Share-afbeelding (1200 × 630) voor link previews. Tekst komt uit de query (?lang=nl), render met tools/og/render.mjs. -->
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: 'Bricolage'; src: url('../../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-standard-normal.woff2') format('woff2'); font-weight: 200 800; font-stretch: 75% 100%; }
+  @font-face { font-family: 'Mono'; src: url('../../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2'); font-weight: 100 800; }
+  :root { --contact: #235347; --work: #d99b43; --about: #7a4f2e; --black: #151311; --white: #f4f1ea; --stage: #0d0c0b; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    position: relative;
+    font-family: 'Bricolage', sans-serif;
+    color: var(--white);
+    background:
+      radial-gradient(circle at 70% 45%, rgb(35 83 71 / 0.9), transparent 55%),
+      radial-gradient(circle, rgb(244 241 234 / 0.09) 1.5px, transparent 1.6px) 0 0 / 28px 28px,
+      var(--stage);
+  }
+  .mono { font-family: 'Mono', monospace; text-transform: uppercase; letter-spacing: 0.12em; }
+
+  /* Links: naam, rol, beschikbaarheid */
+  .text { position: absolute; left: 72px; top: 0; bottom: 0; width: 560px; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+  .kicker { font-size: 18px; color: var(--work); }
+  h1 { font-size: 112px; font-weight: 800; font-stretch: 78%; line-height: 0.86; letter-spacing: -0.02em; text-transform: uppercase; }
+  .role { font-size: 22px; color: rgb(244 241 234 / 0.82); }
+  .avail { align-self: flex-start; display: flex; align-items: center; gap: 12px; padding: 14px 22px; border-radius: 14px; background: var(--work); color: var(--black); font-size: 30px; font-weight: 800; font-stretch: 85%; text-transform: uppercase; }
+  .avail::before { content: ''; width: 14px; height: 14px; border-radius: 50%; background: var(--contact); }
+  .url { position: absolute; left: 72px; bottom: 44px; font-size: 16px; color: rgb(244 241 234 / 0.6); }
+
+  /* Rechts: de toegangspas aan een gouden lint */
+  .lanyard { position: absolute; left: 846px; top: -10px; width: 44px; height: 110px; background: var(--work); clip-path: polygon(0 0, 100% 0, 70% 100%, 30% 100%); }
+  .badge {
+    position: absolute; left: 720px; top: 86px; width: 300px; height: 470px; border-radius: 20px; overflow: hidden;
+    background: var(--white); color: var(--black); rotate: 4deg;
+    box-shadow: 0 30px 60px rgb(0 0 0 / 0.55), 0 0 0 6px rgb(244 241 234 / 0.18);
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .slot { position: absolute; top: 14px; left: 50%; width: 70px; height: 12px; margin-left: -35px; border-radius: 6px; background: var(--stage); }
+  .band { width: 100%; margin-top: 38px; padding: 12px 18px; display: flex; justify-content: space-between; background: var(--contact); color: var(--white); font-size: 14px; font-weight: 700; }
+  .photo { width: 170px; height: 170px; margin-top: 26px; border-radius: 50%; overflow: hidden; border: 4px solid var(--black); background: var(--about); }
+  .photo img { width: 100%; height: 100%; object-fit: cover; }
+  .name { margin-top: 18px; font-size: 44px; font-weight: 800; font-stretch: 78%; line-height: 0.88; text-align: center; text-transform: uppercase; }
+  .bars { width: 70%; height: 30px; margin-top: auto; margin-bottom: 24px; background: repeating-linear-gradient(90deg, var(--black) 0 3px, transparent 3px 6px, var(--black) 6px 10px, transparent 10px 13px); }
+</style>
+</head>
+<body>
+  <div class="text">
+    <p class="kicker mono" data-t="kicker"></p>
+    <h1>Darko<br />Boesmans</h1>
+    <p class="role mono">Design engineer &amp; front-end developer</p>
+    <p class="avail" data-t="avail"></p>
+  </div>
+  <p class="url mono">darkoboesmans.github.io</p>
+
+  <div class="lanyard"></div>
+  <div class="badge">
+    <span class="slot"></span>
+    <span class="band mono"><span>All access</span><span>2026</span></span>
+    <span class="photo"><img src="../../public/images/profile.webp" alt="" /></span>
+    <span class="name">Darko<br />Boesmans</span>
+    <span class="bars"></span>
+  </div>
+
+  <script>
+    const copy = {
+      en: { kicker: 'Design fair 2026 · Portfolio', avail: 'Immediately available' },
+      nl: { kicker: 'Designbeurs 2026 · Portfolio', avail: 'Onmiddellijk beschikbaar' },
+    };
+    const lang = new URLSearchParams(location.search).get('lang') === 'nl' ? 'nl' : 'en';
+    document.querySelectorAll('[data-t]').forEach((el) => (el.textContent = copy[lang][el.dataset.t]));
+  </script>
+</body>
+</html>

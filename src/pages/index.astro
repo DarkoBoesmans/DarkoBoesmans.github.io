@@ -1,6 +1,11 @@
 ---
 // Language gate: Flanders → /nl/, everyone else → /en/. A saved choice always wins.
+// Wie de kale domeinnaam deelt, krijgt hier toch een volledige link preview (Engelse versie).
+import { t } from '../i18n';
+
 const site = Astro.site ?? Astro.url;
+const m = t('en').meta;
+const image = new URL('/images/og-en.jpg', site).href;
 ---
 
 <!doctype html>
@@ -8,10 +13,26 @@ const site = Astro.site ?? Astro.url;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Darko Boesmans</title>
+    <title>{m.title}</title>
+    <meta name="description" content={m.description} />
+    <link rel="canonical" href={new URL('/', site).href} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Darko Boesmans" />
+    <meta property="og:title" content={m.title} />
+    <meta property="og:description" content={m.description} />
+    <meta property="og:url" content={new URL('/', site).href} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={m.imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={image} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="alternate" hreflang="en" href={new URL('/en/', site).href} />
     <link rel="alternate" hreflang="nl-BE" href={new URL('/nl/', site).href} />
+    <link rel="alternate" hreflang="x-default" href={new URL('/', site).href} />
     <script is:inline>
       (function () {
         var lang;

@@ -10,7 +10,7 @@ export function getStaticPaths() {
   return langs.flatMap((lang) => pages.map((page) => ({ params: { lang, page } })));
 }
 
-type Doc = MarkdownInstance<{ title: string; updated: string }>;
+type Doc = MarkdownInstance<{ title: string; description: string; updated: string }>;
 const docs = import.meta.glob<Doc>('../../legal/*/*.md', { eager: true });
 
 const { lang, page } = Astro.params as { lang: Lang; page: string };
@@ -19,6 +19,6 @@ if (!doc) throw new Error(`Missing legal page: ${lang}/${page}`);
 const { Content, frontmatter } = doc;
 ---
 
-<Legal lang={lang} title={frontmatter.title} updated={frontmatter.updated}>
+<Legal lang={lang} title={frontmatter.title} description={frontmatter.description} updated={frontmatter.updated}>
   <Content />
 </Legal>
