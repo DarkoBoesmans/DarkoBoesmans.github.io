@@ -234,8 +234,12 @@
 
   &__name {
     margin: 10px 24px 0;
-    font-size: 19cqi;
-    line-height: 0.84;
+    font-size: 11.4cqi;
+    font-weight: 900;
+    font-stretch: 125%;
+    line-height: 0.86;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
   }
 
   &__role {
@@ -248,9 +252,10 @@
     align-self: flex-start;
     margin: 8px 24px 0;
     color: var(--contact);
+    font-size: min(16px, 5.6cqi);
     font-weight: 600;
+    white-space: nowrap;
     text-underline-offset: 3px;
-    overflow-wrap: anywhere;
   }
 
   &__foot {

@@ -13,16 +13,24 @@
   }
 }
 
-// Bricolage Grotesque, heavy, condensed and in ALL CAPS: the poster voice.
-// Pair a solid part with a .u-outline part for the second half of a title.
+// Archivo Expanded, zwaar en in hoofdletters: de stem van het affiche.
+// Combineer een volle regel met een .u-outline-regel.
 @mixin display($size) {
   font-family: var(--font-display);
   font-size: $size;
-  font-weight: 800;
-  font-stretch: 78%;
-  line-height: 0.88;
-  letter-spacing: -0.01em;
+  font-weight: 900;
+  font-stretch: 125%;
+  line-height: 0.86;
+  letter-spacing: -0.02em;
   text-transform: uppercase;
+}
+
+// Papiertextuur + een lichte glansstreep, voor alles wat een affiche is.
+@mixin paper {
+  background-color: var(--poster);
+  background-image: var(--noise-paper), linear-gradient(100deg, transparent 38%, rgb(255 255 255 / 0.16) 47%, transparent 56%);
+  background-blend-mode: multiply, normal;
+  color: var(--poster-ink);
 }
 
 // Mono data, like the print on an event badge.

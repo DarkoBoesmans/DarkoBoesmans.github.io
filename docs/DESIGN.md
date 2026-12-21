@@ -1,119 +1,106 @@
-# Design: Rams × Mondrian
+# Design: Wildplakken (v4)
+
+Vorige richtingen (Rams × Mondriaan, Hybrid, Access pass) staan in de git-geschiedenis van dit bestand.
 
 ## Brief
 
-- **Subject:** Darko Boesmans, design engineer and front-end developer, Belgium.
-- **Audience:** recruiters and small clients who scan a portfolio in under a minute.
-- **Job:** get hired or booked. The visitor must see who, what and how to reach him in three seconds.
-- **Constraint:** the owner's own rule, already on the site: "Design should be functional, not just beautiful."
+- **Wie:** Darko Boesmans, design engineer en front-end developer, België. Chiro, Bosfeesten, cafégames, posters.
+- **Voor wie:** recruiters en kleine klanten die in een minuut beslissen.
+- **Doel:** aangenomen of geboekt worden. Wie, wat en contact binnen 3 seconden.
+- **Toon:** niet te serieus, wel to the point. Darko heeft ADHD en schrijft kort.
+- **Darko wil:** grote hero, secties van 100/75/50vh, animate on scroll, grote extended letters (outlined), textuur, interacties, een eerlijke loader, eigen cursor, bento, en de 3D-pas aan een lanyard.
 
-## Concepts considered
+## Concepten
 
-| | Idea | Anchor | Orig. | Fit | Code | Portable |
+| | Idee | Anker | O | F | Fe | P |
 |---|---|---|---|---|---|---|
-| A | **Colour is a function key.** The page is one Mondrian composition; each primary colour means one action, like the coloured keys on a Braun ET66 calculator. | Darko's existing tile hero and his "functional, not just beautiful" rule | 4 | 5 | 5 | 2 |
-| B | The portfolio as a Braun product manual: spec sheets, a dial that scrolls the sections. | his Rams-like philosophy | 3 | 3 | 3 | 4 |
-| C | Broadway Boogie Woogie: the grid lines are routes that carry the visitor between sections. | none specific to Darko | 4 | 2 | 2 | 5 |
+| A | Café Boesmans: emaille reclamebord, projecten als bierkaartjes | Tjoepbiljart, Cantus, Chiro-cafés | 4 | 4 | 4 | 2 |
+| **B** | **Wildplakken: de site is een muur vol fuifaffiches** | Chiro-fuiven, Bosfeesten-drukwerk, YearWall-posters | 5 | 5 | 4 | 2 |
+| C | Memory card: PS2-menu met save slots | Tjoepbiljart-PS2-look | 3 | 4 | 4 | 3 |
 
-**Picked A.** It turns the layout Darko already had into a system with a rule a stranger can learn in one glance, and it is pure CSS.
+**Gekozen: B** (Darko, 21 dec 2026). Uit A geleend: niets in de structuur. De contactsectie wordt een affiche met scheurstrookjes, wat beter bij B past dan een bierkaartje.
 
 ## Concept card
 
 ```
-Idea:        One Mondrian composition where every colour is a button with one job.
-Metaphor:    A Braun device face: flat planes, black lines, colour only where you press.
-Signature:   The hero board switches on plane by plane (CSS clip, 70 ms stagger), and every
-             coloured plane is a key: blue = work, red = contact, yellow = about.
-Emotion:     Calm, exact, slightly playful. "This person thinks before he decorates."
-Motion verb: Switch. Planes flip state in 160 ms, like a Braun switch: no bounce, no drift.
-Screenshot:  The hero board at 1440 px: huge name, yellow portrait plane, blue and red keys.
+Idea:        Darko's portfolio is een muur waar affiches op geplakt worden: elk project, elk jaar, elke skill is een affiche.
+Metaphor:    Wildplakken: de plakploeg met emmer en borstel, nieuwe affiches over oude, scheuren, plakband, stickers.
+Signature:   Het plakken: elk affiche komt half gekruld binnen en wordt met één borstelstreek plat gestreken (clip-path
+             + natte glans die opdroogt), gestuurd door scroll. Onder elk project-affiche zit een oudere laag die je
+             ziet als je de hoek oplicht (hover).
+Emotion:     Dorpsplein op vrijdagavond: luid, warm, een beetje rommelig, maar je leest in één blik wie, wat en wanneer.
+Motion verb: Plakken: binnen met een krul, plat met een veeg, nooit stuiteren. Hover = hoek oplichten.
+Screenshot:  Het hero-affiche (DARKO BOESMANS, outlined, loopt van het papier af) met de pas aan de lanyard eroverheen
+             aan een nagel, en de rode sticker "Onmiddellijk beschikbaar".
 ```
 
-## System
+## Regels van het wildplakken (en wat we breken)
 
-**Palette** (Mondrian primaries, Rams greys)
+Een fuifaffiche werkt omdat het een paar harde regels volgt. We kennen ze, houden de meeste, en breken er bewust een paar. Breken mag nooit ten koste gaan van leesbaarheid, focus of klikbaarheid.
 
-| Role | Light | Dark |
-| --- | --- | --- |
-| Ground (paper) | `#f2f0eb` | `#0b0b0b` |
-| Plane | `#fbfaf7` | `#1a1a19` |
-| Ink | `#121212` | `#f2f0eb` |
-| Muted | `#5f5f5a` | `#a8a69f` |
-| Line | `#121212` | `#000000` |
-| Red, contact | `#d52b1e` (white text, 5.0:1) | same |
-| Blue, work | `#1d4e9e` (white text, 8.0:1) | same |
-| Yellow, about | `#f4c20d` (black text, 11:1) | same |
+| Regel | Houden | Breken |
+|---|---|---|
+| **Formaten.** Affiches zijn A-formaten (verhouding 1 : √2). | Elk affiche is A0, A1, A2, A3 of A4, staand of liggend. | Het hero-affiche loopt van het scherm af: groter dan de muur. |
+| **Lezen in 3 seconden.** Wie, wat, wanneer; hoogstens 3 niveaus; naam enorm. | Elk affiche heeft één kop, één regel info, één detail. | De kop mag van het papier aflopen (afloop, *bleed*), zolang de naam leesbaar blijft. |
+| **De plakband.** Een plakploeg plakt op één lijn, rand aan rand, vaak 3× hetzelfde naast elkaar. | Er is een strak muurraster (betonnen voegen = 12 kolommen). Affiches starten op een voeg. | Affiches overlappen elkaar, staan tot 3° scheef, een sticker of plakband gaat over twee affiches heen. Geen strakke bento. |
+| **Nieuw over oud.** Wat er al hing, verdwijnt onder het nieuwe. | De Route (over mij) is een stapel lagen: 1999 onderaan, nu bovenaan. | Je scheurt oude lagen terug bij het scrollen: het verleden komt boven in plaats van te verdwijnen. |
+| **Drukwerk.** 2 à 3 steunkleuren, rasterfoto, overdruk, soms verschoven (*misregistratie*). | Inkt: zwart, Chiro-groen, goud, affiche-rood. Foto's als raster in één inktkleur. | Eén kleur mag 1 à 2 px verschuiven op hover, als drukfout. |
+| **Scheurstrookjes.** Onderaan een "te koop"-affiche hangen strookjes met een nummer. | Contact is een affiche met strookjes: mail, LinkedIn, GitHub. | Je trekt er echt een af (klik = kopieer, strookje valt). |
 
-**Type:** Archivo Variable only (OFL, self-hosted). Display 800 at width 112 %, tracking −0.04 em, leading 0.88. Text 400 at width 100 %, 17 px, leading 1.55. Labels 600, 13 px, uppercase, +0.08 em.
+## Systeem
 
-**Grid:** 12 columns. The Mondrian line *is* the grid gap: `clamp(5px, 0.55vw, 8px)` of black between planes. Content max 1440 px.
+**Inkt en ondergrond**
 
-**Shape:** right angles everywhere. The only circle is the status dot.
+| Rol | Waarde | Gebruik |
+|---|---|---|
+| `wall` | `#24221f` | Betonmuur (donker thema, standaard) |
+| `wall-day` | `#b9b4aa` | Gekalkte muur (licht thema) |
+| `paper` | `#efece4` | Affichepapier, net niet wit |
+| `ink` | `#151311` | Tekst en lijnen |
+| `green` | `#235347` | Chiro-groen: contact |
+| `gold` | `#d99b43` | Goud: werk |
+| `red` | `#d9412b` | Affiche-rood: stickers, één accent per scherm |
 
-**Motion:** one ease, `cubic-bezier(0.2, 0.8, 0.2, 1)`. Hover = 160 ms switch. Intro = planes clip open, 600 ms, 70 ms stagger. Sections below fade up once. Reduced motion: none of it.
+Kleur behoudt de functie uit vorige versies: goud = werk, groen = contact. Contrast: inkt op papier 16:1, papier op groen 8:1, inkt op goud 7,7:1, papier op rood 4,6:1 (alleen grote tekst).
 
-**Idle state: still, on purpose.** Rams: a device does nothing until you touch it. Life comes from the intro and the key switches.
+**Type:** Archivo Variable (OFL, zelf gehost). Display: breedte 125 %, gewicht 800 à 900, hoofdletters, tracking −0,02 em, regelafstand 0,86, outlined met `-webkit-text-stroke` voor de tweede regel. Tekst: Archivo 100 %, 400, 17 px, regelafstand 1,55. JetBrains Mono alleen voor echte drukgegevens (formaat, jaar, editie), nooit als decoratieve label boven elke kop.
 
-## Composition
+**Raster:** 12 kolommen = de voegen van de betonplaten, zichtbaar als subtiele lijnen in de muurtextuur. Marge `clamp(16px, 3vw, 40px)`.
+
+**Ritme (vh):** hero 100vh, werk 100vh per groot affiche + 75vh voor de kleine samen, route 100vh vastgepind, skills 50vh, contact 75vh, footer 50vh.
+
+**Vorm:** papier heeft geen afgeronde hoeken; de pas heeft 18 px (plastic hoes). Scheurranden met `clip-path`.
+
+**Textuur:** SVG-ruis (feTurbulence) voor beton en papiervezel, een lichte glansstreep op vers papier, plakband als halftransparant papier.
+
+**Beweging:** één curve `cubic-bezier(0.22, 1, 0.36, 1)`. Plakken 700 ms, hover 180 ms. GSAP + Lenis op één klok. Reduced motion: geen Lenis, geen plakanimatie, alle affiches hangen meteen plat.
+
+**Idle:** de lanyard zwaait traag, losse hoeken van affiches bewegen licht in de wind. Off-screen gepauzeerd.
+
+**Cursor:** de native cursor blijft. Een volger (borstel-rondje) toont één woord op project-affiches: "Bekijk", op strookjes "Scheur".
+
+**Loader:** eerste bezoek per sessie. Een leeg affiche wordt met lijm ingestreken; de lijmstreep loopt mee met het echte laden (lettertypes, hero-beelden, load, vloeiende frames) en hapert. Klaar = het hero-affiche wordt in één veeg geplakt (handoff, geen harde cut).
+
+## Compositie
 
 ```
-HERO (board, 12 col)                       ABOUT (paper, split 5/7)
-┌────────────────────────┬──────────┐       label ■ About
-│ DARKO                  │ yellow   │       H2 lead (5)     story (7)
-│ BOESMANS               │ portrait │       ┌──────────┬───────────────┐
-├──────┬──────────┬──────┤          │       │ yellow   │ what drives me │ (board strip)
-│ role │ obsess.  │ avail│          │       └──────────┴───────────────┘
-├──────┴──────────┼──────┴┬─────────┤       spec sheet (label | items), hairlines
-│ blue: my work → │ red → │ GH │ LI │       beyond work, 2 columns
-└─────────────────┴───────┴─────────┘
-
-WORK (catalogue rows, alternating)         CONTACT (board, 7/5)
-┌───────────────┬─────────┐                ┌──────────────┬────────┐
-│ blue type     │ title   │                │ red: heading │ form   │
-│ cover         │ text    │                │ email, socials│       │
-└───────────────┴─────────┘                └──────────────┴────────┘
+HERO 100vh (muur)                         WERK (muur, geen strakke bento)
+┌──────────────────────────────────┐      ┌───────────A1───────┐ ┌──A2──┐
+│ DB          Werk Over Contact NL │      │ TJOEPBILJART       │ │YEAR- │ ← overlapt 40px
+│ ┌──oud──┐┌──────A0 (bleed)──────┐│      │ screenshot raster  │ │WALL  │
+│ │       ││ DARKO                ││      └────────────────────┘ └──────┘
+│ │       ││ BOESMANS (outline)  ⊙││ pas     ┌─A3─┐  ┌──A2 liggend──┐ ┌A4┐
+│ └───────┘│ rol      raster-foto ││ aan     │BOS │  │ GARDEROBE    │ │..│
+│          └──────────────────────┘│ nagel   └────┘  └──────────────┘ └──┘
+│                  ( sticker )     │
+└──────────────────────────────────┘
+ROUTE 100vh vastgepind: lagen scheuren   SKILLS 50vh: stickervel
+CONTACT 75vh: affiche met scheurstrookjes   FOOTER 50vh: naam over de volle breedte, outlined
+404: lege muur met lijmresten en een gescheurd hoekje: "Hier hing iets."
 ```
 
-## Genericness test
+## Genericness-test
 
-- A generic "Mondrian" page would paint random colour blocks. Here colour is never decoration: it only appears where it means something, and the same colour keys the nav, the section labels and the buttons.
-- A generic Rams page would be grey and empty. The board keeps the warmth of the original tile hero.
-
-## Placeholders
-
-- Project screenshots: replaced by typographic covers (project name on a blue plane) until real screenshots exist in `public/images/work/`.
-
-## Hybrid (branch `redesign/hybrid`)
-
-The Rams × Mondriaan structure, dressed in the original portfolio's identity.
-
-| Kept from Rams × Mondriaan | Kept from the original portfolio |
-| --- | --- |
-| Board of planes on an ink line grid | Five colours: cream, ink, forest green, walnut brown, gold |
-| Colour as a function key, repeated in nav, labels and buttons | Fraunces 900 for display, Space Grotesk for text |
-| Spec sheet, project catalogue, still page | Soft corners (14 px planes) and the round portrait |
-
-**Function keys in this palette:** gold = work (ink text, 7.7:1), forest green = contact (cream text), walnut brown = about (cream text, 6.2:1). Brown also marks form errors, as in the original system, which has no red.
-
-**Board corners:** outer radius = plane radius + line width, so the ink line keeps one thickness around every corner.
-
-### Round two: back to the ID card
-
-Restored from the original portfolio, on request:
-
-- **ID card hero:** the left plane is an event badge (lanyard slot, tab, round portrait, name, title, email) at the golden-ratio width, 38.2 %.
-- **Nav slides in** only after the hero has scrolled out of view.
-- **Parallax** on the portrait, **custom cursor** (green dot, gold ring on links) and the **sticky Featured work panel** that follows the cover in the middle of the screen.
-
-Removed because they read as generated: uppercase micro-labels above every block, section eyebrows with colour squares, the pulsing status dot, corner arrows on every tile, middle-dot separators and the staggered plane intro.
-
-## Access pass (branch `redesign/access-pass`)
-
-**Idea:** the portfolio is a big design fair or hackathon, and the hero badge is the visitor's access pass.
-
-- **Hero:** always a dark venue (`--stage`) with a spotlight that follows the cursor over a dotted floor plan. Left 38.2 %: a physical badge on a gold lanyard with a metal clip, punched slot, green "All access" band, portrait with two rotating rings, name, role, mail and a barcode generated from the e-mail address. It sways at rest and tilts up to 9° towards the cursor with a plastic sheen. Right 61.8 %: the tiles, including "Statistics for nerds" (links to the toolkit).
-- **Loader:** prints the pass while fonts, portrait and page load (at least 2 s, until fonts, hero images, the load event and a run of smooth frames are in, at most 8 s; the counter stutters on purpose; first visit per session, never with reduced motion), then the pass drops in on its lanyard.
-- **Route:** the path from 29 Nov 1999 to now. Desktop: the section pins and slides sideways as you scroll down; the line draws itself and loops back to Howest. Phone and reduced motion: a vertical list.
-- **Motion:** gold progress bar, `data-parallax` layers on one rAF loop, magnetic lean and cursor glow on every link and button.
-- **Type:** Bricolage Grotesque (display and text), JetBrains Mono (badge data, dates, counters). Fraunces and Space Grotesk are gone.
-- **Copy:** short on purpose, with a footnote on the About title: Darko has ADHD himself and writes to the point.
+- Een generiek "brutalist poster"-portfolio zou zwart-wit Helvetica op een raster zetten. Hier komen formaten, plakband, strookjes en lagen uit het echte wildplakken, en de inkt uit Darko's eigen huisstijl.
+- Een generieke "bento" zou gelijke kaarten in een strak raster zetten. Hier is het raster de muur, en de affiches breken het met overlap en scheefstand.
+- Veranderd na de test: mono-labels boven elke kop geschrapt (AI-tell), crème + serif vermeden (papier is koel, type is extended grotesk).

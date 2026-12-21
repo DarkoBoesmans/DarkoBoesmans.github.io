@@ -1,0 +1,39 @@
+// Muur: beton met ruis en voegen. De verticale voegen vallen op het 12-koloms raster (docs/DESIGN.md);
+// affiches starten op een voeg en breken het raster daarna bewust met scheefstand en overlap.
+@use '../settings/tokens' as *;
+
+.c-wall {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--wall);
+  color: var(--poster);
+
+  // Beton: ruis + een paar donkere vlekken.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      var(--noise-wall),
+      radial-gradient(ellipse 40% 30% at 18% 70%, rgb(0 0 0 / 0.22), transparent 70%),
+      radial-gradient(ellipse 30% 40% at 82% 22%, rgb(255 255 255 / 0.05), transparent 70%);
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+
+  // Voegen tussen de betonplaten: elke 1/12 van de breedte, en een horizontale voeg elke 50vh.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(90deg, var(--wall-joint) 0 1px, transparent 1px),
+      linear-gradient(0deg, var(--wall-joint) 0 1px, transparent 1px);
+    background-size:
+      calc(100% / 12) 100%,
+      100% 50vh;
+    pointer-events: none;
+  }
+}

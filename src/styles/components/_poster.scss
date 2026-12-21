@@ -1,0 +1,142 @@
+// Affiche: papier in een A-formaat (1 : √2), met textuur, scheefstand, plakband en een gescheurde rand.
+// Plakken: [data-paste] komt gekruld binnen en wordt met één veeg plat gestreken (.is-pasted, scripts/paste.ts).
+// De natte lijmglans droogt daarna op. Onder reduced motion hangt alles meteen plat.
+@use '../settings/tokens' as *;
+@use '../tools/mixins' as *;
+
+.c-poster {
+  @include paper;
+
+  position: relative;
+  container-type: inline-size;
+  rotate: var(--tilt, 0deg);
+  box-shadow:
+    0 1px 0 rgb(0 0 0 / 0.2),
+    0 22px 40px -12px rgb(0 0 0 / 0.55);
+
+  // Formaten (staand). Liggend: --landscape.
+  &--a0,
+  &--a1,
+  &--a2,
+  &--a3,
+  &--a4 {
+    aspect-ratio: 1 / 1.414;
+  }
+
+  &--landscape {
+    aspect-ratio: 1.414 / 1;
+  }
+
+  // Gescheurde rechterrand (oude lagen).
+  &--torn {
+    clip-path: polygon(0 0, 100% 0, 96% 9%, 99% 21%, 93% 33%, 97% 46%, 91% 58%, 96% 71%, 90% 84%, 95% 100%, 0 100%);
+  }
+
+  // Inktkleuren voor volle affiches.
+  &--gold {
+    background-color: var(--work);
+  }
+
+  &--green {
+    background-color: var(--contact);
+    color: var(--poster);
+  }
+
+  &--red {
+    background-color: var(--red);
+    color: var(--poster);
+  }
+
+  // Plakband over een hoek: halftransparant papier.
+  &__tape {
+    position: absolute;
+    width: 110px;
+    height: 32px;
+    background: var(--tape);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
+    rotate: var(--tape-tilt, -8deg);
+    pointer-events: none;
+  }
+
+  // ---- Plakken ----
+  // Natte lijm: een glansstreep over het verse affiche die wegtrekt.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 20%, rgb(255 255 255 / 0.32) 45%, transparent 70%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .js &[data-paste] {
+    clip-path: inset(0 0 100% 0);
+    transform: perspective(1200px) rotateX(-14deg) translateY(-18px);
+    transform-origin: 50% 0;
+  }
+
+  .js &[data-paste].is-pasted {
+    clip-path: inset(0 0 0 0);
+    transform: none;
+    transition:
+      clip-path $paste $ease,
+      transform calc($paste + 200ms) $ease;
+
+    &::after {
+      animation: c-poster-glue 1600ms $paste ease-out both;
+    }
+  }
+
+  // Gescheurde affiches houden hun scheur ook na het plakken.
+  .js &--torn[data-paste].is-pasted {
+    clip-path: polygon(0 0, 100% 0, 96% 9%, 99% 21%, 93% 33%, 97% 46%, 91% 58%, 96% 71%, 90% 84%, 95% 100%, 0 100%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .js &[data-paste] {
+      clip-path: none;
+      transform: none;
+    }
+
+    .js &--torn[data-paste] {
+      clip-path: polygon(0 0, 100% 0, 96% 9%, 99% 21%, 93% 33%, 97% 46%, 91% 58%, 96% 71%, 90% 84%, 95% 100%, 0 100%);
+    }
+
+    &::after {
+      display: none;
+    }
+  }
+}
+
+@keyframes c-poster-glue {
+  0% {
+    opacity: 1;
+    translate: -30% 0;
+  }
+
+  100% {
+    opacity: 0;
+    translate: 30% 0;
+  }
+}
+
+// Ronde sticker over een affiche: één per scherm, in affiche-rood.
+.c-roundel {
+  display: grid;
+  place-items: center;
+  width: clamp(150px, 16vw, 230px);
+  aspect-ratio: 1;
+  padding: 1.3em; // in em: een %-padding rekent met de breedte van de ouder
+  border-radius: 50%;
+  background: var(--red);
+  color: var(--poster);
+  box-shadow: 0 10px 22px -8px rgb(0 0 0 / 0.5);
+  rotate: -12deg;
+  text-align: center;
+
+  @include display(clamp(15px, 1.45vw, 21px));
+
+  font-stretch: 100%;
+  line-height: 0.95;
+  overflow-wrap: anywhere;
+}

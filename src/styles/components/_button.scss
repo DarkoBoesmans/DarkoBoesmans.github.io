@@ -69,3 +69,33 @@
     }
   }
 }
+
+// Borstelknop (primair, op een affiche): inkt, en bij hover veegt goud er van links over, als een borstelstreek.
+.c-button--brush {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-color: var(--poster-ink);
+  background: var(--poster-ink);
+  color: var(--poster);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    z-index: -1;
+    background: var(--work);
+    clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+    transition: clip-path 260ms $ease;
+  }
+
+  &:hover {
+    border-color: var(--poster-ink);
+    background: var(--poster-ink);
+    color: var(--poster-ink);
+
+    &::before {
+      clip-path: polygon(0 0, 108% 0, 100% 100%, 0 100%);
+    }
+  }
+}

@@ -58,17 +58,6 @@
   }
 
   // On the dark stage, top-right. Swaps the role colours locally so the same rules read on dark.
-  &--hero {
-    --ink: var(--white);
-    --paper: var(--stage);
-    --hairline: rgb(244 241 234 / 0.18);
-
-    position: absolute;
-    top: 16px;
-    right: $page-pad;
-    z-index: 3;
-    color: var(--white);
-  }
 
   // No room on a phone: the nav keeps only the language switch (the theme switch is on the ID card).
   &--nav &__theme {

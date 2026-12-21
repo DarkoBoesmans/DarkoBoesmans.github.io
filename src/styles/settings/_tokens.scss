@@ -1,14 +1,15 @@
-// SETTINGS: the whole design system. Concept: the portfolio is a design fair, the hero badge is your access pass.
-// Darko's five colours. Colour is a function: gold = work, green = contact, brown = about (docs/DESIGN.md).
+// SETTINGS: het hele designsysteem. Concept: wildplakken, de site is een muur vol affiches (docs/DESIGN.md).
+// Inkt uit Darko's huisstijl. Kleur is een functie: goud = werk, groen = contact, rood = sticker/accent.
 
 // Sass-only values
 $bp-sm: 540px;
 $bp-md: 900px;
 $bp-lg: 1100px;
-$ease: cubic-bezier(0.2, 0.8, 0.2, 1); // the one easing curve
+$ease: cubic-bezier(0.22, 1, 0.36, 1); // de enige curve: plakken = snel binnen, zacht plat
 $switch: 160ms; // every hover: a quick switch, no bounce
 $line: clamp(5px, 0.55vw, 8px); // the Mondrian line = the grid gap
-$radius: 14px; // planes: soft corners, like a Braun device
+$radius: 14px; // oude vlakken (worden uitgefaseerd); papier heeft geen ronde hoeken
+$paste: 700ms; // één affiche plakken
 $page-pad: clamp(16px, 3vw, 40px);
 $section-pad: clamp(72px, 12vh, 160px);
 $max: 1440px;
@@ -23,6 +24,18 @@ $nav-h: 64px;
   --white: #f4f1ea;
   --stage: #0d0c0b; // the dark venue behind the badge, in both themes
 
+  // Wildplakken
+  --wall: #24221f; // betonmuur
+  --wall-joint: rgb(0 0 0 / 0.35); // voegen tussen de betonplaten = het 12-koloms raster
+  --poster: #efece4; // affichepapier, koel en net niet wit
+  --poster-ink: #151311;
+  --red: #d9412b; // affiche-rood: stickers, één accent per scherm
+  --tape: rgb(236 232 220 / 0.62);
+
+  // Textuur: SVG-ruis (feTurbulence) als achtergrond, geen afbeeldingsbestand nodig
+  --noise-wall: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --noise-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
   // Roles (these flip in dark mode)
   --paper: var(--white);
   --plane: #fbf9f4;
@@ -31,7 +44,7 @@ $nav-h: 64px;
   --line: var(--black);
   --hairline: #d8d2c5;
 
-  --font: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --font: 'Archivo Variable', system-ui, sans-serif;
   --font-display: var(--font);
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace; // badge data, counters, dates
 
@@ -46,5 +59,13 @@ $nav-h: 64px;
   --line: #000;
   --hairline: #3b352e;
 
+  --wall: #1a1917;
+
   color-scheme: dark;
+}
+
+// Licht thema: een gekalkte muur overdag.
+[data-theme='light'] {
+  --wall: #b9b4aa;
+  --wall-joint: rgb(0 0 0 / 0.16);
 }
