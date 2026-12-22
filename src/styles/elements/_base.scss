@@ -66,3 +66,14 @@ dd a,
 li a:not([class]) {
   padding-block: 5px;
 }
+
+// Telefoon: de menubalk staat onderaan (components/_nav.scss); hou de onderkant van de pagina vrij.
+@media (max-width: 539px) {
+  body {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+
+  html {
+    scroll-padding-top: 16px;
+  }
+}

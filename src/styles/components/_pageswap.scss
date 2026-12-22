@@ -1,5 +1,5 @@
-// Overgang tussen pagina's (home, juridisch, andere taal): het nieuwe vel wordt van boven naar beneden
-// over het oude geplakt, met één veeg, zoals de affiches op de muur. Native view transitions tussen
+// Overgang tussen pagina's (home, juridisch, andere taal): de oude pagina dimt, de nieuwe komt met een
+// fade en een klein stapje omhoog binnen (dezelfde fade als bij scrollen). Native view transitions tussen
 // documenten: geen JavaScript; browsers zonder ondersteuning wisselen gewoon direct.
 @use '../settings/tokens' as *;
 
@@ -13,7 +13,7 @@
   }
 
   ::view-transition-new(root) {
-    animation: c-pageswap-in 460ms $ease both;
+    animation: c-pageswap-in 420ms ease-out both;
   }
 }
 
@@ -26,14 +26,7 @@
 
 @keyframes c-pageswap-in {
   from {
-    clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
-    rotate: -0.6deg;
-    translate: 0 -12px;
-  }
-
-  to {
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-    rotate: 0deg;
-    translate: 0 0;
+    opacity: 0;
+    translate: 0 16px;
   }
 }

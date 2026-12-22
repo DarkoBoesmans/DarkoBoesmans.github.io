@@ -1,15 +1,26 @@
 // Plakken: zet .is-pasted op [data-paste]. De animatie zelf zit in CSS (_poster.scss).
 import { whenInView } from './inview';
 // Hero-affiches worden geplakt zodra de loader klaar is (html.is-loaded), de rest wanneer ze in beeld komen.
-const STAGGER = 55; // ms tussen twee affiches die samen binnenkomen: snel, één ploeg met een borstel
+const STAGGER = 70; // ms tussen twee affiches die samen binnenkomen
+const MAX_WAIT = 1200; // ms: langer wachten op een foto doen we niet
 
 export function initPaste(reduceMotion: boolean): void {
   const all = [...document.querySelectorAll<HTMLElement>('[data-paste]')];
+  // Pas infaden als de foto's erin klaar zijn: anders zie je ze van boven naar onder binnenkomen.
+  // Hangt een foto (trage verbinding), dan na MAX_WAIT toch.
+  const ready = (el: HTMLElement): Promise<unknown> => {
+    const imgs = [...el.querySelectorAll('img'), ...(el instanceof HTMLImageElement ? [el] : [])];
+    const decoded = Promise.all(imgs.map((img) => img.decode().catch(() => undefined)));
+    return Promise.race([decoded, new Promise((r) => window.setTimeout(r, MAX_WAIT))]);
+  };
+
   const paste = (el: HTMLElement, i: number): void => {
-    el.style.transitionDelay = `${i * STAGGER}ms`;
-    el.classList.add('is-pasted');
-    // Na het plakken weg met de vertraging, anders reageert ook de hover (omkrullen) pas later.
-    window.setTimeout(() => el.style.removeProperty('transition-delay'), i * STAGGER + 900);
+    void ready(el).then(() => {
+      el.style.transitionDelay = `${i * STAGGER}ms`;
+      el.classList.add('is-pasted');
+      // Daarna weg met de vertraging, anders reageert ook de hover (omkrullen) pas later.
+      window.setTimeout(() => el.style.removeProperty('transition-delay'), i * STAGGER + 900);
+    });
   };
 
   if (reduceMotion || !('IntersectionObserver' in window)) {

@@ -101,6 +101,13 @@ Rood is het enige accent: cursor, hover, leesbalk, de route-lijn, de beschikbaar
 - Loader met taalkeuze (Nederlands / English). Het allereerste bezoek wacht op de keuze; daarna gaat hij vanzelf verder.
 - Footer: DARKO / BOESMANS vult precies de schermbreedte, volledig in beeld.
 
+**Ronde v4.10 (22-12, late avond):**
+- Binnenkomen bij scrollen: fade met een klein stapje omhoog (AOS fade-up), pas nadat de foto's erin gedecodeerd zijn. Geen clip-path van boven naar onder meer: dat leek op een traag ladende foto. Paginawissel ook als fade.
+- Loader ook bij een refresh (.is-quick): zelfde ticket, echte laadstatus, kortere printtijd, geen taalvraag.
+- Telefoon: menubalk onderaan, binnen bereik van de duim; gescheurde rand bovenaan.
+- Projecten: per project vraag, aanpak, resultaat; "Type / Rol" en "Mail / Rol / Waar" zijn gewone zinnen.
+- Bosfeesten-affiche: titel bovenaan, vrij van de band.
+
 **Ronde v4.9 (feedback Darko 22-12, avond, plus jury):**
 - Pijlen overal volgens één regel: ↗ weg van de site (ook mail), → andere pagina, ↑/↓ naar een sectie hoger of lager. De cursor rekent die richting zelf uit.
 - Naam naast het logo op twee regels (menu, footer); logo en naam hebben samen één hover. Menulinks echt gecentreerd (grid 1fr auto 1fr). Telefoon: alleen de andere taal als knopje in het menu.

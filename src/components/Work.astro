@@ -75,7 +75,8 @@ const items = projects.map((p) => ({ ...p, ...w.projects[p.slug] }));
                 )}
                 <div class="c-work__caption">
                   <h3 class="c-work__name">{p.title}</h3>
-                  <p>{p.desc}</p>
+                  <p class="c-work__kind">{p.kind}, {w.role.toLowerCase()}</p>
+                  <ul class="c-work__case">{p.case.map((line, n) => <li><b>{w.caseLabels[n]}.</b> {line}</li>)}</ul>
                   <p class="c-work__tags">{w.built}: {p.tags.join(', ')}</p>
                   {p.url && <a class="c-button c-button--small" href={p.url} target="_blank" rel="noopener noreferrer">{w.visit} {p.title} ↗</a>}
                 </div>
@@ -91,11 +92,8 @@ const items = projects.map((p) => ({ ...p, ...w.projects[p.slug] }));
             items.map((p, i) => (
               <article class:list={['c-work__panel', { 'is-active': i === 0 }]} aria-hidden={i === 0 ? 'false' : 'true'}>
                 <h3 class="c-work__name c-work__name--large">{p.title}</h3>
-                <dl class="c-work__meta">
-                  <div><dt>{w.kindLabel}</dt><dd>{p.kind}</dd></div>
-                  <div><dt>{w.roleLabel}</dt><dd>{w.role}</dd></div>
-                </dl>
-                <p class="c-work__desc">{p.desc}</p>
+                <p class="c-work__kind">{p.kind}, {w.role.toLowerCase()}</p>
+                <ul class="c-work__case">{p.case.map((line, n) => <li><b>{w.caseLabels[n]}.</b> {line}</li>)}</ul>
                 <ul class="c-work__chips">{p.tags.map((tag) => <li>{tag}</li>)}</ul>
                 {p.url && (
                   <a class="c-button c-button--brush" href={p.url} target="_blank" rel="noopener noreferrer" tabindex={i === 0 ? undefined : -1}>

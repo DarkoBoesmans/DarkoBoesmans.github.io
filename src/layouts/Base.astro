@@ -31,7 +31,7 @@ const image = new URL(`/images/og-${lang}.jpg`, site).href;
 <html lang={lang === 'nl' ? 'nl-BE' : 'en'}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <link rel="preload" href={archivoLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={monoLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/images/textures/grain.webp" as="image" type="image/webp" />
@@ -98,10 +98,15 @@ const image = new URL(`/images/og-${lang}.jpg`, site).href;
     )}
     <script is:inline>
       document.documentElement.classList.add('js');
-      // Loader: first visit in this session only, and never when the visitor asked for less motion.
+      // Loader: bij het eerste bezoek in deze sessie (met taalkeuze) en bij elke refresh (zonder taalkeuze,
+      // .is-quick). Nooit als de bezoeker minder beweging vroeg.
       try {
-        if (!sessionStorage.getItem('db-loaded') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        var seen = sessionStorage.getItem('db-loaded');
+        var nav = performance.getEntriesByType('navigation')[0];
+        var reload = nav && nav.type === 'reload';
+        if ((!seen || reload) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
           document.documentElement.classList.add('is-loading');
+          if (seen) document.documentElement.classList.add('is-quick');
         }
       } catch (e) {}
     </script>

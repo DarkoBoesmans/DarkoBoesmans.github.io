@@ -3,6 +3,7 @@
 // zodat de intro-animatie daarna niet hapert. De teller zelf hapert wel, met opzet:
 // sprongetjes en pauzes lezen als echt laden, een gladde lijn als nep.
 const PRINT_MIN = 1300; // ms: minimaal zo lang printen, zodat je de pass kan lezen
+const PRINT_MIN_QUICK = 700; // ms: bij een refresh ken je de pass al
 const SAFETY_MAX = 8000; // ms: hangt er iets, dan gaat de loader toch weg (CSS-failsafe ligt erna)
 const STAMP_HOLD = 380;
 const EXIT = 520;
@@ -62,12 +63,13 @@ export function initLoader(): void {
   tasks.forEach((task) => task.then(() => done++));
 
   const start = performance.now();
+  const printMin = root.classList.contains('is-quick') ? PRINT_MIN_QUICK : PRINT_MIN;
   let shown = 0;
   let burstTo = 0;
   let pauseUntil = 0;
   let finished = false;
-  // De loader (één keer per sessie) wacht altijd op een taalkeuze; de taal van deze pagina staat al klaar.
-  let chosen = false;
+  // Eerste bezoek: de loader wacht op een taalkeuze. Refresh (.is-quick): de taal is al gekozen, dus door.
+  let chosen = root.classList.contains('is-quick');
   const current = loader.querySelector<HTMLAnchorElement>('[data-loader-lang].is-current');
 
   const finish = (): void => {
@@ -77,7 +79,7 @@ export function initLoader(): void {
     root.classList.add('is-granted');
     store(KEY, '1', sessionStorage);
     window.setTimeout(() => root.classList.add('is-loaded'), STAMP_HOLD);
-    window.setTimeout(() => root.classList.remove('is-loading', 'is-granted'), STAMP_HOLD + EXIT);
+    window.setTimeout(() => root.classList.remove('is-loading', 'is-granted', 'is-quick'), STAMP_HOLD + EXIT);
   };
 
   loader.querySelectorAll<HTMLAnchorElement>('[data-loader-lang]').forEach((link) =>
@@ -102,7 +104,7 @@ export function initLoader(): void {
     const elapsed = now - start;
     // Plafond: nooit verder dan wat echt geladen is, en niet sneller dan de minimale printtijd.
     const ready = done === tasks.length || elapsed >= SAFETY_MAX;
-    const ceiling = ready ? Math.min(1, elapsed / PRINT_MIN) : Math.min(done / tasks.length, elapsed / PRINT_MIN, 0.97);
+    const ceiling = ready ? Math.min(1, elapsed / printMin) : Math.min(done / tasks.length, elapsed / printMin, 0.97);
 
     if (now >= pauseUntil) {
       if (shown >= burstTo - 0.002) {

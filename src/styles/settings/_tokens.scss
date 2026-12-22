@@ -10,7 +10,7 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1); // de enige curve: plakken = snel binnen,
 $switch: 160ms; // every hover: a quick switch, no bounce
 $line: clamp(5px, 0.55vw, 8px); // the Mondrian line = the grid gap
 $radius: 14px; // oude vlakken (worden uitgefaseerd); papier heeft geen ronde hoeken
-$paste: 440ms; // één affiche plakken: kort, het is één veeg
+$fade: 650ms; // binnenkomen bij scrollen (affiches en blokken): een rustige fade
 $page-pad: clamp(16px, 3vw, 40px);
 $section-pad: clamp(72px, 12vh, 160px);
 $max: 1440px;

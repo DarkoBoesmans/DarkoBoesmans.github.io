@@ -94,11 +94,10 @@ const posters = projects.map((p) => {
       <h2 class="c-flyer__title" id="board-title">
         {h.board.map((line) => <span>{line}</span>)}
       </h2>
-      <dl class="c-flyer__facts">
-        <div><dt>Mail</dt><dd><a href={mailto}>{email}</a></dd></div>
-        <div><dt>{w.roleLabel}</dt><dd>{h.title}</dd></div>
-        <div><dt>{h.where}</dt><dd>{h.country}</dd></div>
-      </dl>
+      <div class="c-flyer__facts">
+        <p>{h.title}, {h.country}.</p>
+        <p><a href={mailto}>{email}</a></p>
+      </div>
       <ul class="c-flyer__strips" role="list" aria-label={h.tear}>
         {
           strips.map((s, i) => (

@@ -35,6 +35,21 @@
     transition: opacity 200ms linear;
   }
 
+  // Telefoon: de balk staat onderaan, binnen bereik van je duim. De gescheurde rand zit dan bovenaan,
+  // en hij schuift van onderen binnen. De voortgangslijn blijft bovenaan.
+  @include below($bp-sm) {
+    inset: auto -1% -4px;
+    padding: 10px 0 calc(4px + env(safe-area-inset-bottom));
+    clip-path: polygon(0 10%, 11% 1%, 24% 9%, 37% 0, 52% 11%, 66% 1%, 81% 10%, 93% 0, 100% 12%, 100% 100%, 0 100%);
+    filter: drop-shadow(0 -6px 10px rgb(0 0 0 / 0.4));
+    transform: translateY(110%);
+
+    &--always {
+      position: fixed;
+      transform: none;
+    }
+  }
+
   // Drie kolommen: naam links, links echt in het midden, taalknop rechts.
   &__bar {
     display: grid;

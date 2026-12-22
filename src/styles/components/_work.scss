@@ -305,39 +305,30 @@
     }
   }
 
-  &__desc {
-    max-width: 52ch;
-    font-size: clamp(17px, 1.3vw, 21px);
-  }
-
   &__tags {
     opacity: 0.75;
     font-size: 15px;
   }
 
-  // Panel details: position in the list, what it is and what I did, the stack as chips.
-  &__meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 32px;
-    padding-block: 12px;
+  // Wat het is en wat ik deed, als één regel tussen twee lijnen.
+  &__kind {
+    padding-block: 10px;
     border-block: 3px solid currentcolor;
+    font-weight: 600;
+  }
 
-    div {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
+  // Vraag, aanpak, resultaat: drie korte zinnen, het eerste woord vet.
+  &__case {
+    display: grid;
+    gap: 8px;
+    max-width: 52ch;
+    padding: 0;
+    list-style: none;
+    font-size: clamp(16px, 1.1vw, 18px);
+    line-height: 1.45;
 
-    // Gewone kleine letters, geen gespatieerde hoofdletters (die lezen als een sjabloon).
-    dt {
-      opacity: 0.7;
-
-      @include mono(13px);
-    }
-
-    dd {
-      font-weight: 600;
+    b {
+      font-weight: 800;
     }
   }
 

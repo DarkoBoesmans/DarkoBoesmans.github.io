@@ -1,7 +1,6 @@
 // Affiche: papier in een A-formaat (1 : √2), met korrel en lijmkreukels, scheefstand en plakband.
-// Plakken: [data-paste] komt gekruld binnen en wordt met één veeg plat gestreken (.is-pasted, scripts/paste.ts).
+// Binnenkomen: [data-paste] fade in met een klein stapje omhoog (.is-pasted, scripts/paste.ts).
 // Projectaffiches zijn links: op hover krult de hoek rechtsonder om (motion verb: papier).
-// Alle clip-paths hebben vijf punten, zodat plakken en omkrullen vloeiend in elkaar overgaan.
 @use '../settings/tokens' as *;
 @use '../tools/mixins' as *;
 
@@ -47,64 +46,24 @@
     pointer-events: none;
   }
 
-  // ---- Plakken ----
-  // Natte lijm: een glansstreep over het verse affiche die wegtrekt.
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 4;
-    background: linear-gradient(115deg, transparent 20%, rgb(255 255 255 / 0.3) 45%, transparent 70%);
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  // Ruim buiten het vel, zodat plakband en schaduw zichtbaar blijven.
-  .js &[data-paste] {
-    --b: var(--bleed, 8%);
-
-    clip-path: polygon(calc(0% - var(--b)) calc(0% - var(--b)), calc(100% + var(--b)) calc(0% - var(--b)), calc(100% + var(--b)) calc(100% + var(--b)), calc(100% + var(--b)) calc(100% + var(--b)), calc(0% - var(--b)) calc(100% + var(--b)));
-  }
-
+  // Binnenkomen: een fade met een klein stapje omhoog (zoals AOS fade-up). Geen clip-path van boven
+  // naar onder meer: dat leek op een foto die traag inlaadt.
   .js &[data-paste]:not(.is-pasted) {
-    clip-path: polygon(calc(0% - var(--b)) calc(0% - var(--b)), calc(100% + var(--b)) calc(0% - var(--b)), calc(100% + var(--b)) 0, calc(100% + var(--b)) 0, calc(0% - var(--b)) 0);
-    transform: perspective(1200px) rotateX(-12deg) translateY(-14px);
-    transform-origin: 50% 0;
+    opacity: 0;
+    transform: translateY(24px);
   }
 
   .js &[data-paste].is-pasted {
     transition:
-      clip-path $paste $ease,
-      transform calc($paste + 120ms) $ease;
-
-    // Zonder 'both': na de veeg valt de glans terug op zijn plek, anders blijft hij verschoven
-    // naast het vel hangen en maakt hij de pagina breder dan het scherm.
-    &::after {
-      animation: c-poster-glue 1100ms $paste ease-out backwards;
-    }
+      opacity $fade ease-out,
+      transform $fade $ease;
   }
 
   @media (prefers-reduced-motion: reduce) {
     .js &[data-paste]:not(.is-pasted) {
-      clip-path: none;
+      opacity: 1;
       transform: none;
     }
-
-    &::after {
-      display: none;
-    }
-  }
-}
-
-@keyframes c-poster-glue {
-  0% {
-    opacity: 1;
-    translate: -30% 0;
-  }
-
-  100% {
-    opacity: 0;
-    translate: 30% 0;
   }
 }
 
@@ -149,11 +108,11 @@
   }
 
   .js &[data-paste].is-pasted {
-    clip-path: polygon(0 0, calc(100% - var(--peel)) 0, 100% var(--peel), 100% 100%, 0 100%);
     transition:
       --peel 280ms $ease,
       translate 280ms $ease,
-      transform calc($paste + 120ms) $ease;
+      opacity $fade ease-out,
+      transform $fade $ease;
   }
 }
 
@@ -368,15 +327,12 @@
     background: var(--work);
   }
 
+  // Titel bovenaan zoals op de andere affiches: in de hero zit de onderkant onder de band.
   .c-poster__photo {
-    inset: 0 0 auto;
+    inset: 30cqi 0 auto;
     width: 100%;
-    height: 76cqi;
-    clip-path: polygon(0 0, 100% 0, 100% 62%, 0 100%);
-  }
-
-  .c-poster__title {
-    top: 52cqi;
+    height: 72cqi;
+    clip-path: polygon(0 0, 100% 10%, 100% 70%, 0 100%);
   }
 }
 

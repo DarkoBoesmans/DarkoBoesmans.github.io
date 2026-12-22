@@ -170,7 +170,7 @@
       inset: 2% 1% 0;
       box-shadow: 0 14px 24px -6px rgb(0 0 0 / 0.6);
       opacity: 0;
-      transition: opacity $paste $ease;
+      transition: opacity $fade $ease;
     }
 
     // Hover: het vel komt naar voren en schuift een stukje omhoog, zodat je meer ziet.
