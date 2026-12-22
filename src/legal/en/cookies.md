@@ -13,7 +13,7 @@ The site saves two small values in your browser's storage:
 | Name | Value | Why | How long |
 | --- | --- | --- | --- |
 | `db-lang` | `en` or `nl` | Remembers the language you picked | Until you clear your browser data |
-| `db-loaded` | `1` | Shows the opening poster only once per visit | Until you close the tab |
+| `db-loaded` | `1` | Remembers that you saw the opening poster: on a refresh it comes back shorter, without the language question | Until you close the tab |
 
 These values stay on your device. They are never sent to me or anyone else.
 

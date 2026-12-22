@@ -8,6 +8,11 @@
   z-index: 6;
   height: clamp(120px, 14vw, 220px);
   margin-block: clamp(-110px, -7vw, -60px);
+
+  // Na de hero: niet over de projectaffiches (het eerste werk dat je ziet), alleen over de onderrand.
+  .c-hero + & {
+    margin-top: clamp(-24px, -1.5vw, -12px);
+  }
   // Alleen opzij afknippen: boven en onder mag een schuine strook vrij uitsteken, anders vallen letters weg.
   overflow-x: clip;
   pointer-events: none;

@@ -4,7 +4,7 @@ export const en = {
   meta: {
     title: 'Darko Boesmans | Design Engineer & Front-End Developer',
     description: 'Darko Boesmans, design engineer and front-end developer from Belgium. Websites that are fast, accessible and move just right. Available now.',
-    imageAlt: 'Access pass of Darko Boesmans, design engineer and front-end developer, with the words Immediately available',
+    imageAlt: 'The homepage of Darko Boesmans: a wall of fly-posted posters with his name, his projects and the words Your project could hang here',
   },
   // Decoration: words on the crossing strips between sections and on the old posters behind them.
   wall: {

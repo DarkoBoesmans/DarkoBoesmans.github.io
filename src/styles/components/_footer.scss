@@ -72,6 +72,10 @@
 
   // Elke link heeft een pijl: ↗ weg van de site, ↑ naar een sectie hoger (de footer staat onderaan), → een andere pagina.
   // Hover: de link wordt rood en de pijl stapt in zijn eigen richting.
+  &__keep {
+    white-space: nowrap;
+  }
+
   &__arrow {
     display: inline-block;
     margin-left: 0.4em;

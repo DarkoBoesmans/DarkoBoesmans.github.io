@@ -50,7 +50,9 @@ export function initPointer(reduceMotion: boolean): void {
 
       const target = event.target as Element;
       const link = target.closest<HTMLAnchorElement | HTMLButtonElement>('a, button');
-      root.classList.toggle('cursor-link', Boolean(link));
+      // De pijlsticker alleen boven grote vlakken (affiches, screenshots): knoppen, snipes en lijstjes
+      // hebben hun eigen hover, en daar zou de sticker het volgende item afdekken.
+      root.classList.toggle('cursor-link', Boolean(link?.matches('.c-poster, .c-poster *, .c-work__version')));
       root.classList.toggle('cursor-text', Boolean(target.closest('input, textarea, select')));
       if (link) tag.textContent = arrow(link);
       if (!running) {

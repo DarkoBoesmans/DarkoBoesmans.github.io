@@ -101,6 +101,14 @@ Rood is het enige accent: cursor, hover, leesbalk, de route-lijn, de beschikbaar
 - Loader met taalkeuze (Nederlands / English). Het allereerste bezoek wacht op de keuze; daarna gaat hij vanzelf verder.
 - Footer: DARKO / BOESMANS vult precies de schermbreedte, volledig in beeld.
 
+**Ronde v4.11 (22-12, jurypunten live-score 7.3):**
+- Werk: elk project staat één keer in de HTML; het meelopende paneel op desktop wordt gevuld vanuit het onderschrift (scripts/work.ts). Geen verborgen tekst meer onder "minder beweging", geen dubbele zinnen.
+- Naamaffiche in de hero zonder fade: meteen zichtbaar (mobiele LCP 3,1 s → 2,0 s).
+- Kruisingsband na de hero raakt alleen nog de onderrand, niet meer de projectaffiches.
+- Pijlsticker bij de cursor alleen boven affiches en screenshots.
+- Juridisch: titel schaalt op het langste woord (--chars); cookietabel stapelt op de gsm; footerpijl blijft bij het laatste woord.
+- SEO: NL-titel "Design engineer en front-end developer uit België". Nieuwe share-afbeeldingen van de muur (og-nl-v4.jpg, og-en-v4.jpg; nieuwe naam zodat apps hun cache niet hergebruiken).
+
 **Ronde v4.10 (22-12, late avond):**
 - Binnenkomen bij scrollen: fade met een klein stapje omhoog (AOS fade-up), pas nadat de foto's erin gedecodeerd zijn. Geen clip-path van boven naar onder meer: dat leek op een traag ladende foto. Paginawissel ook als fade.
 - Loader ook bij een refresh (.is-quick): zelfde ticket, echte laadstatus, kortere printtijd, geen taalvraag.

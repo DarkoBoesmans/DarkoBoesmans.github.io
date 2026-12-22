@@ -26,7 +26,7 @@ const date = new Date(updated).toLocaleDateString(lang === 'nl' ? 'nl-BE' : 'en-
   <Nav lang={lang} always />
   <main id="main" class="o-section c-wall" data-dark>
     <article class="c-legal">
-      <h1 class="c-legal__title">{title}</h1>
+      <h1 class="c-legal__title" style={`--chars: ${Math.max(...title.split(' ').map((w) => w.length))}`}>{title}</h1>
       <p class="c-legal__updated">{d.legalUpdated}: <time datetime={updated}>{date}</time></p>
       <div class="c-poster c-legal__body" style="--tilt: -0.3deg">
         <slot />

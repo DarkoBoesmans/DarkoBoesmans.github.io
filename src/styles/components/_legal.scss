@@ -7,8 +7,15 @@
   max-width: 76ch;
   margin-inline: auto;
 
+  container-type: inline-size;
+
+  // Zo groot als past: het langste woord (--chars, uit Legal.astro) vult hooguit de kolombreedte.
+  // Display-hoofdletters zijn ongeveer 0,92 em breed. Lange woorden zoals Gebruiksvoorwaarden
+  // gingen anders buiten het scherm.
   &__title {
-    @include display(clamp(26px, 7vw, 120px));
+    @include display(clamp(20px, min(7vw, calc(100cqi / (var(--chars, 12) * 0.95))), 120px));
+
+    overflow-wrap: break-word;
   }
 
   &__updated {
@@ -67,6 +74,46 @@
       border-bottom: 1px solid var(--hairline);
       text-align: left;
       vertical-align: top;
+    }
+
+    // Telefoon: vier kolommen passen niet. Elke rij wordt een blokje, met het kolomlabel voor elke waarde.
+    @include below($bp-sm) {
+      thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+
+      tr {
+        display: grid;
+        gap: 4px;
+        padding-block: 12px;
+        border-bottom: 1px solid var(--hairline);
+      }
+
+      td {
+        padding: 0;
+        border: 0;
+      }
+
+      td:first-child {
+        font-weight: 700;
+      }
+
+      td:not(:first-child)::before {
+        opacity: 0.7;
+
+        @include mono(12px);
+      }
+
+      &:lang(nl) td:nth-child(2)::before { content: 'Waarde: '; }
+      &:lang(nl) td:nth-child(3)::before { content: 'Waarom: '; }
+      &:lang(nl) td:nth-child(4)::before { content: 'Hoe lang: '; }
+      &:lang(en) td:nth-child(2)::before { content: 'Value: '; }
+      &:lang(en) td:nth-child(3)::before { content: 'Why: '; }
+      &:lang(en) td:nth-child(4)::before { content: 'How long: '; }
     }
   }
 }

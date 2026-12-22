@@ -46,8 +46,8 @@
     }
   }
 
-  // Sticker: hangt een eind rechtsonder de punaise, zodat hij het label waar je op staat niet afdekt.
-  // Komt pas tevoorschijn boven een link.
+  // Sticker: hangt rechtsonder de punaise. Alleen boven affiches en screenshots (scripts/pointer.ts),
+  // daar dekt hij niets af wat je wil lezen.
   &__tag {
     @include display(20px);
 

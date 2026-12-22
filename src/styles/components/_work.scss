@@ -292,8 +292,11 @@
     flex-direction: column;
     gap: 12px;
 
+    // Zonder JavaScript blijft het meelopende paneel leeg: dan tonen we de onderschriften gewoon.
     @include from($bp-lg) {
-      display: none;
+      html.js & {
+        display: none;
+      }
     }
   }
 
@@ -368,28 +371,23 @@
     padding: clamp(24px, 2.4vw, 40px);
   }
 
-  // All panels share one grid cell; only the active one is visible.
+  // Eén paneel; bij een wissel fade het weg en komt het nieuwe project omhoog binnen (scripts/work.ts).
   &__panel {
-    grid-area: 1 / 1;
     display: flex;
     flex-direction: column;
     gap: clamp(18px, 3vh, 32px);
     opacity: 0;
-    visibility: hidden;
-    transform: translateY(28px);
+    transform: translateY(16px);
     transition:
-      opacity 450ms $ease,
-      transform 700ms $ease,
-      visibility 0s linear 450ms;
+      opacity 240ms ease-out,
+      transform 240ms $ease;
 
     &.is-active {
       opacity: 1;
-      visibility: visible;
       transform: none;
       transition:
-        opacity 600ms $ease 120ms,
-        transform 800ms $ease 120ms,
-        visibility 0s;
+        opacity 500ms ease-out,
+        transform 600ms $ease;
     }
 
     @media (prefers-reduced-motion: reduce) {

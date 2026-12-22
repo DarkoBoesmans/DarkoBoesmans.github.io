@@ -4,9 +4,9 @@ import type { Dict } from './index';
 
 export const nl: Dict = {
   meta: {
-    title: 'Darko Boesmans | Designer en front-end developer uit België',
+    title: 'Darko Boesmans | Design engineer en front-end developer uit België',
     description: 'Darko Boesmans, design engineer en front-end developer uit België. Websites die snel en toegankelijk zijn en net goed bewegen. Nu beschikbaar.',
-    imageAlt: 'Toegangspas van Darko Boesmans, design engineer en front-end developer, met de woorden Onmiddellijk beschikbaar',
+    imageAlt: 'De homepage van Darko Boesmans: een muur vol wildgeplakte affiches met zijn naam, zijn projecten en de woorden Hier kan jouw project hangen',
   },
   // Decor: woorden op de kruisende stroken tussen secties en op de oude affiches erachter.
   wall: {

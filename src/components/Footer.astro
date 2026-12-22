@@ -14,6 +14,9 @@ const d = t(lang);
 const f = d.footer;
 const year = new Date().getFullYear();
 const home = `/${lang}/`;
+// Laatste woord en pijl blijven samen: anders staat de pijl op de gsm alleen op een nieuwe regel.
+const head = (label: string): string => label.slice(0, label.lastIndexOf(' ') + 1);
+const tail = (label: string): string => label.slice(label.lastIndexOf(' ') + 1);
 const site = [
   { label: d.nav.work, href: `${home}#work` },
   { label: f.path, href: `${home}#route` },
@@ -37,7 +40,7 @@ const elsewhere = [
     <nav class="c-footer__cols" aria-label={f.site}>
       <div>
         <h2 class="c-footer__head">{f.site}</h2>
-        <ul>{site.map((l) => <li><a class="c-footer__link" href={l.href}>{l.label}<span class="c-footer__arrow" aria-hidden="true">↑</span></a></li>)}</ul>
+        <ul>{site.map((l) => <li><a class="c-footer__link" href={l.href}><span>{head(l.label)}<span class="c-footer__keep">{tail(l.label)}<span class="c-footer__arrow" aria-hidden="true">↑</span></span></span></a></li>)}</ul>
       </div>
       <div>
         <h2 class="c-footer__head">{f.elsewhere}</h2>
@@ -51,7 +54,7 @@ const elsewhere = [
                   target={l.href.startsWith('http') ? '_blank' : undefined}
                   rel={l.href.startsWith('http') ? 'noopener noreferrer' : undefined}
                 >
-                  {l.label}<span class="c-footer__arrow c-footer__arrow--out" aria-hidden="true">↗</span>
+                  <span>{head(l.label)}<span class="c-footer__keep">{tail(l.label)}<span class="c-footer__arrow c-footer__arrow--out" aria-hidden="true">↗</span></span></span>
                 </a>
               </li>
             ))
@@ -60,7 +63,7 @@ const elsewhere = [
       </div>
       <div>
         <h2 class="c-footer__head">{f.label}</h2>
-        <ul>{legalPages.map((page) => <li><a class="c-footer__link" href={`/${lang}/${page}/`}>{d.legal[page]}<span class="c-footer__arrow c-footer__arrow--next" aria-hidden="true">→</span></a></li>)}</ul>
+        <ul>{legalPages.map((page) => <li><a class="c-footer__link" href={`/${lang}/${page}/`}><span>{head(d.legal[page])}<span class="c-footer__keep">{tail(d.legal[page])}<span class="c-footer__arrow c-footer__arrow--next" aria-hidden="true">→</span></span></span></a></li>)}</ul>
       </div>
     </nav>
     <p class="c-footer__credit">{f.credit}</p>
@@ -73,6 +76,6 @@ const elsewhere = [
 
   <div class="c-footer__bottom">
     <p class="c-footer__copy">© {year} Darko Boesmans. {f.rights}</p>
-    <a class="c-footer__link" href={`${home}#top`}>{f.top}<span class="c-footer__arrow" aria-hidden="true">↑</span></a>
+    <a class="c-footer__link" href={`${home}#top`}><span>{head(f.top)}<span class="c-footer__keep">{tail(f.top)}<span class="c-footer__arrow" aria-hidden="true">↑</span></span></span></a>
   </div>
 </footer>

@@ -24,7 +24,7 @@ const site = Astro.site ?? Astro.url;
 const rest = Astro.url.pathname.replace(/^\/(en|nl)/, '') || '/';
 const url = new URL(Astro.url.pathname, site).href;
 // Share-afbeelding per taal (1200 × 630), gemaakt met tools/og/render.mjs.
-const image = new URL(`/images/og-${lang}.jpg`, site).href;
+const image = new URL(`/images/og-${lang}-v4.jpg`, site).href;
 ---
 
 <!doctype html>

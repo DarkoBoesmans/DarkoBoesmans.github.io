@@ -13,7 +13,7 @@ De site bewaart twee kleine waarden in de opslag van je browser:
 | Naam | Waarde | Waarom | Hoe lang |
 | --- | --- | --- | --- |
 | `db-lang` | `en` of `nl` | Onthoudt de taal die je koos | Tot je je browsergegevens wist |
-| `db-loaded` | `1` | Toont het openingsaffiche maar één keer per bezoek | Tot je het tabblad sluit |
+| `db-loaded` | `1` | Onthoudt dat je het openingsaffiche al zag: bij een refresh komt het korter terug, zonder taalvraag | Tot je het tabblad sluit |
 
 Deze waarden blijven op je toestel. Ze worden nooit naar mij of iemand anders gestuurd.
 

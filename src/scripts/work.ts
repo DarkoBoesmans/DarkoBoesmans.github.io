@@ -6,18 +6,38 @@ export function initWork(reduceMotion: boolean): void {
   if (!section) return;
 
   const shots = [...section.querySelectorAll<HTMLElement>('.c-work__shot')];
-  const panels = [...section.querySelectorAll<HTMLElement>('.c-work__panel')];
+  const panel = section.querySelector<HTMLElement>('[data-work-panel]');
+  const captions = shots.map((shot) => shot.querySelector<HTMLElement>('.c-work__caption'));
   const markers = [...section.querySelectorAll<HTMLButtonElement>('.c-work__marker')];
-  let active = 0;
+  let active = -1;
+  let swap = 0;
+
+  // Kopie van het onderschrift, in de grote versie: grotere titel, penseelknop.
+  const fill = (index: number): void => {
+    const caption = captions[index];
+    if (!panel || !caption) return;
+    const copy = caption.cloneNode(true) as HTMLElement;
+    copy.querySelector('.c-work__name')?.classList.add('c-work__name--large');
+    copy.querySelector('.c-button')?.classList.replace('c-button--small', 'c-button--brush');
+    panel.replaceChildren(...copy.childNodes);
+  };
 
   const setActive = (index: number): void => {
     if (index === active) return;
+    const first = active < 0;
     active = index;
-    panels.forEach((panel, i) => {
-      panel.classList.toggle('is-active', i === index);
-      panel.setAttribute('aria-hidden', String(i !== index));
-      panel.querySelector('a')?.setAttribute('tabindex', i === index ? '0' : '-1');
-    });
+    if (panel) {
+      window.clearTimeout(swap);
+      if (first || reduceMotion) fill(index);
+      else {
+        // Het oude affiche gaat weg, het nieuwe komt op dezelfde plek.
+        panel.classList.remove('is-active');
+        swap = window.setTimeout(() => {
+          fill(index);
+          panel.classList.add('is-active');
+        }, 260);
+      }
+    }
     markers.forEach((marker, i) => {
       marker.classList.toggle('is-active', i === index);
       marker.setAttribute('aria-pressed', String(i === index));
