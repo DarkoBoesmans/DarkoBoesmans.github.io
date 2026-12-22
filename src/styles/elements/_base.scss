@@ -2,6 +2,9 @@
 @use '../settings/tokens' as *;
 
 html {
+  background: var(--wall);
+  // Telefoon: geen grijze flits bij tikken (elke knop heeft een eigen :active).
+  -webkit-tap-highlight-color: transparent;
   scroll-behavior: smooth;
   scroll-padding-top: $nav-h + 16px;
 
@@ -10,9 +13,9 @@ html {
   }
 }
 
+// Geen achtergrond op body: de muur (.c-backdrop) ligt erachter, over de hele pagina.
 body {
   overflow-x: clip;
-  background: var(--paper);
   color: var(--ink);
   font-family: var(--font);
   font-size: 17px;
@@ -44,7 +47,22 @@ a {
   outline-offset: 3px;
 }
 
+// Geselecteerde tekst: rood met papieren letters, het enige accent.
 ::selection {
-  background: var(--contact);
-  color: var(--work);
+  background: var(--red);
+  color: var(--poster);
+}
+
+// Knoppen en links: geen zoom bij een dubbele tik, dus geen vertraging bij een gewone tik.
+a,
+button,
+label {
+  touch-action: manipulation;
+}
+
+// Links midden in een zin: onzichtbare ruimte boven en onder, zodat het tikdoel minstens 24 px hoog is.
+p a,
+dd a,
+li a:not([class]) {
+  padding-block: 5px;
 }

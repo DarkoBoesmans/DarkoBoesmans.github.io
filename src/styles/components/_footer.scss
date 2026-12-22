@@ -1,38 +1,149 @@
-// Footer: one row of small print under a Mondrian line; also holds the toggles on phones.
+// Footer: een strook inkt met gescheurde bovenrand, het laatste wat op de muur geplakt is.
+// Boven: wie ik ben en drie kolommen links. Onder: een houtsnede van een drukkerij (1568) over de volle
+// breedte, in papierkleur gedrukt en onderaan afgesneden door de rand van het vel.
 @use '../settings/tokens' as *;
+@use '../tools/mixins' as *;
 
 .c-footer {
-  padding: 24px $page-pad;
-  border-top: $line solid var(--line);
+  position: relative;
+  z-index: 1;
+  margin-top: -14px;
+  padding: clamp(48px, 7vw, 96px) $page-pad 22px;
+  overflow: hidden;
+  background: var(--poster-ink) var(--tex-grain) 0 0 / 200px 200px;
+  color: var(--poster);
+  clip-path: polygon(0 10px, 9% 0, 23% 9px, 38% 1px, 51% 10px, 66% 0, 80% 8px, 92% 1px, 100% 9px, 100% 100%, 0 100%);
 
-  &__inner {
-    display: flex;
-    flex-wrap: wrap;
+  // Desktop: links wie ik ben en de links, rechts de prent die tot onder de rand doorloopt.
+  &__grid {
+    display: grid;
+    gap: 40px;
+    max-width: $max;
+    margin-inline: auto;
+
+    @include from($bp-lg) {
+      grid-template-columns: 1fr minmax(0, 560px);
+      align-items: end;
+    }
+  }
+
+  &__top {
+    display: grid;
+    gap: 40px;
+    align-self: start;
+  }
+
+  &__home {
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px 32px;
+    gap: 14px;
+    text-decoration: none;
+
+    @include display(clamp(20px, 2vw, 28px));
+    @include brand-hover;
   }
 
-  &__copy {
-    color: var(--muted);
-    font-size: 14px;
-  }
-
-  &__list {
+  &__name {
     display: flex;
-    flex-wrap: wrap;
-    gap: 4px 20px;
+    flex-direction: column;
+    line-height: 0.95;
+    transition: color $switch $ease;
+  }
+
+  &__role {
+    max-width: 30ch;
+    margin-top: 16px;
+    opacity: 0.8;
+  }
+
+  &__cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 32px 24px;
+  }
+
+  &__head {
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid rgb(239 236 228 / 0.25);
+
+    @include display(16px);
+  }
+
+  // Elke link heeft een pijl: ↗ weg van de site, ↑ naar een sectie hoger (de footer staat onderaan), → een andere pagina.
+  // Hover: de link wordt rood en de pijl stapt in zijn eigen richting.
+  &__arrow {
+    display: inline-block;
+    margin-left: 0.4em;
+    transition: translate 200ms $ease;
+  }
+
+  &__link:hover &__arrow {
+    translate: 0 -3px;
+  }
+
+  &__link:hover &__arrow--next {
+    translate: 3px 0;
+  }
+
+  &__link:hover &__arrow--out {
+    translate: 2px -2px;
   }
 
   &__link {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
-    font-size: 14px;
-    text-underline-offset: 3px;
+    min-height: 40px;
+    text-underline-offset: 4px;
 
     &:not(:hover) {
       text-decoration: none;
     }
+
+    &:hover {
+      color: var(--red);
+    }
+  }
+
+  // De prent op ware grootte (de bron is 751 px breed, groter wordt blokkerig); het onderste stuk valt weg.
+  &__print {
+    margin-bottom: -22px; // tot op de onderrand van het vel
+  }
+
+  &__cut {
+    --ink-color: rgb(239 236 228 / 0.88);
+
+    width: 100%;
+    max-width: 560px;
+    aspect-ratio: 900 / 820;
+    margin-left: auto;
+    mask-size: 100% auto;
+    mask-position: top center;
+  }
+
+  &__credit {
+    opacity: 0.6;
+
+    @include mono(11px);
+  }
+
+  &__bottom {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 24px;
+    max-width: $max;
+    margin: 0 auto;
+    padding-top: 16px;
+    border-top: 2px solid rgb(239 236 228 / 0.25);
+    background: var(--poster-ink) var(--tex-grain) 0 0 / 200px 200px;
+  }
+
+  &__copy {
+    opacity: 0.7;
+
+    @include mono(13px);
   }
 }

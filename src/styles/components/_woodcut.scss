@@ -1,0 +1,10 @@
+// Houtsnede (16e eeuw, publiek domein) als inktmasker: de afbeelding bepaalt alleen waar inkt komt,
+// de kleur komt uit CSS. Zo drukt dezelfde prent zwart op papier of papierkleurig op de muur.
+// Gebruik: <span class="c-woodcut" style="--cut: url(...)"> met een breedte en een aspect-ratio.
+@use '../settings/tokens' as *;
+
+.c-woodcut {
+  display: block;
+  background-color: var(--ink-color, var(--poster-ink));
+  mask: var(--cut) center / contain no-repeat;
+}

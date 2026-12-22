@@ -1,13 +1,14 @@
-// Custom cursor (desktop only), from the first portfolio: green dot, ring that turns gold on links. State classes are set on <html> by pointer.ts.
+// Eigen cursor (alleen met muis): een punaise, en boven een link een papieren sticker met een pijl.
+// De klassen op <html> komen van scripts/pointer.ts. Tekstvelden houden de gewone tekstcursor.
 @use '../settings/tokens' as *;
+@use '../tools/mixins' as *;
 
 .has-cursor,
 .has-cursor * {
   cursor: none !important;
 }
 
-.has-cursor input,
-.has-cursor textarea {
+.has-cursor :is(input, textarea, select) {
   cursor: text !important;
 }
 
@@ -19,80 +20,85 @@
   }
 
   &__dot,
-  &__ring {
+  &__tag {
     position: fixed;
     top: 0;
     left: 0;
     z-index: 100;
-    border-radius: 50%;
     opacity: 0;
     pointer-events: none;
   }
 
+  // Punaise in schuin zicht (components/Pin.astro): de punt van de naald (4, 44) is het klikpunt.
+  // Een lichte schaduw eronder, zodat hij ook op papier boven het vel lijkt te zweven.
   &__dot {
-    width: 8px;
-    height: 8px;
-    margin: -4px 0 0 -4px;
-    background: var(--contact);
-    transition: opacity 200ms linear;
-  }
-
-  &__ring {
-    width: 36px;
-    height: 36px;
-    margin: -18px 0 0 -18px;
-    border: 2px solid var(--contact);
+    width: 48px;
+    height: 48px;
+    margin: -44px 0 0 -4px;
+    filter: drop-shadow(3px 5px 3px rgb(0 0 0 / 0.45));
+    transform-origin: 4px 44px;
     transition:
-      opacity 200ms linear,
-      width 300ms $ease,
-      height 300ms $ease,
-      margin 300ms $ease,
-      background-color 200ms linear,
-      border-color 200ms linear;
+      opacity 150ms linear,
+      rotate 160ms $ease;
+
+    svg {
+      display: block;
+    }
   }
 
-  .cursor-on &__dot,
-  .cursor-on &__ring {
+  // Sticker: hangt een eind rechtsonder de punaise, zodat hij het label waar je op staat niet afdekt.
+  // Komt pas tevoorschijn boven een link.
+  &__tag {
+    @include display(20px);
+
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    margin: 26px 0 0 24px;
+    border: 2px solid var(--poster);
+    border-radius: 50%;
+    background: var(--red) var(--tex-grain) 0 0 / 200px 200px;
+    box-shadow:
+      0 0 0 1.5px var(--poster-ink),
+      0 10px 18px -6px rgb(0 0 0 / 0.6);
+    color: var(--poster);
+    line-height: 1;
+    scale: 0.5;
+    rotate: -10deg;
+    transition:
+      opacity 150ms linear,
+      scale 220ms $ease,
+      rotate 220ms $ease;
+  }
+
+  .cursor-on &__dot {
     opacity: 1;
   }
 
+  // Indrukken: de punaise kantelt een beetje rechtop, alsof je hem in het papier duwt.
+  .cursor-down &__dot {
+    rotate: 12deg;
+  }
+
+  .cursor-on.cursor-link &__tag {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
+  }
+
+  .cursor-down &__tag {
+    scale: 0.86;
+  }
+
   .cursor-text &__dot,
-  .cursor-text &__ring {
+  .cursor-text &__tag {
     opacity: 0;
   }
 
-  .cursor-link &__ring {
-    width: 64px;
-    height: 64px;
-    margin: -32px 0 0 -32px;
-    border-color: var(--work);
-    background: rgb(217 155 67 / 0.22);
-  }
-
-  .cursor-down &__ring {
-    width: 28px;
-    height: 28px;
-    margin: -14px 0 0 -14px;
-  }
-
-  .cursor-link &__dot,
-  .cursor-dark &__dot,
-  [data-theme='dark'] &__dot {
-    background: var(--work);
-  }
-
-  .cursor-dark &__ring,
-  [data-theme='dark'] &__ring {
-    border-color: var(--work);
-  }
-
-  // On gold (the route, gold halls): ink cursor, so it stays visible. Last, so it wins.
-  .cursor-ink &__dot {
-    background: var(--black);
-  }
-
-  .cursor-ink &__ring {
-    border-color: var(--black);
-    background: rgb(21 19 17 / 0.12);
+  @media (prefers-reduced-motion: reduce) {
+    &__tag {
+      transition: opacity 150ms linear;
+    }
   }
 }

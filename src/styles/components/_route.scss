@@ -1,37 +1,57 @@
-// Route: the path from 1999 to now, on gold.
-// Default (phones, reduced motion, no JS): a vertical list along an ink line.
-// .is-horizontal (desktop, set by scripts/route.ts): a sticky screen whose track slides sideways.
-// Every dot is a button; hover, focus or .is-open shows the extra line (.c-route__more).
+// Route: het pad van 1999 tot nu op de muur. Grote momenten = affiche (met plakband en een groot jaartal),
+// de stappen ertussen = post-it. Een rode lijn loopt over alle punaises.
+// Standaard (telefoon, reduced motion, geen JS): een lijst langs een rode lijn.
+// .is-horizontal (desktop, gezet door scripts/route.ts): een vast scherm waarvan de baan opzij schuift.
+// Elke punaise is een knop; hover, focus of .is-open toont de extra regel (.c-route__more).
 @use '../settings/tokens' as *;
 @use '../tools/mixins' as *;
 
-$stop-w: 300px; // must match STOP_W in Route.astro
+$poster-w: 380px; // kolombreedte incl. tussenruimte, moet kloppen met POSTER_W in Route.astro
+$note-w: 250px; // idem NOTE_W
+$gap: 26px;
 $line-y: 70px;
+$hang: 116px; // zo ver hangen de haltes onder de bovenkant van de lijn
 
 .c-route {
-  --outline-bg: var(--work);
+  --postit: #ead57a;
 
   position: relative;
+  overflow-x: clip;
   padding-block: $section-pad;
-  background: var(--work);
-  color: var(--black);
 
+  // ----- Opening: een lange strook papier, van rand tot rand over de muur geplakt -----
   &__head {
-    padding-inline: $page-pad;
+    position: relative;
   }
 
   &__title {
-    @include display(clamp(48px, 7vw, 128px));
+    @include paper;
+    @include display(clamp(26px, 4.2vw, 68px));
+
+    padding: 0.32em $page-pad 0.26em;
+    line-height: 0.95;
+    clip-path: polygon(0 8%, 6% 0, 40% 6%, 71% 0, 100% 7%, 100% 94%, 64% 100%, 30% 93%, 0 100%);
+    rotate: -1deg;
+    margin-inline: -1vw;
   }
 
+  // De uitleg als post-it, half over de strook geplakt.
   &__intro {
-    max-width: 52ch;
-    margin-top: 16px;
-
-    @include mono(14px);
+    position: relative;
+    z-index: 1;
+    width: min(260px, 70vw);
+    margin: 12px $page-pad 0 auto;
+    padding: 16px 18px 20px;
+    background: var(--postit) var(--tex-grain) 0 0 / 200px 200px;
+    box-shadow: 0 14px 18px -12px rgb(0 0 0 / 0.7);
+    color: var(--poster-ink);
+    font-size: 15px;
+    line-height: 1.4;
+    rotate: 2.5deg;
   }
 
   &__track {
+    position: relative;
     padding: clamp(32px, 6vh, 64px) $page-pad 0;
   }
 
@@ -44,104 +64,210 @@ $line-y: 70px;
     flex-direction: column;
     gap: 28px;
     max-width: 560px;
-    padding-left: 30px;
-    border-left: 3px solid var(--black);
+    padding-left: 34px;
+    border-left: 4px solid var(--red);
   }
 
   &__stop {
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
 
-    p {
-      max-width: 28ch;
+  // Affiche: groot moment. Papiersoort wisselt; het jaartal staat groot onderaan, zoals een drukdatum.
+  &__stop--poster {
+    @include paper;
+
+    gap: 10px;
+    min-height: 220px; // telefoon: niet hoger dan nodig; desktop zet zijn eigen hoogte (.is-horizontal)
+    padding: 26px 24px 20px;
+    box-shadow: 0 16px 26px -14px rgb(0 0 0 / 0.8);
+    rotate: -1deg;
+
+    &:nth-of-type(odd) {
+      rotate: 0.8deg;
     }
   }
 
+  // Volgorde van de affiches: papier, rood, groen, goud, rood, inkt.
+  &__stop--poster:nth-child(4) {
+    background-color: var(--red);
+    color: var(--poster);
+  }
+
+  &__stop--poster:nth-child(7) {
+    background-color: var(--contact);
+    color: var(--poster);
+  }
+
+  &__stop--poster:nth-child(11) {
+    background-color: var(--work);
+  }
+
+  &__stop--poster:nth-child(12) {
+    background-color: var(--red);
+    color: var(--poster);
+  }
+
+  &__stop--poster:nth-child(13) {
+    background-color: var(--poster-ink);
+    color: var(--poster);
+  }
+
+  // Post-it: klein, geel, iets scheef, zonder plakband (hij kleeft).
+  &__stop--note {
+    gap: 4px;
+    padding: 18px 16px 16px;
+    background: var(--postit) var(--tex-grain) 0 0 / 200px 200px;
+    box-shadow: 0 14px 16px -12px rgb(0 0 0 / 0.75);
+    color: var(--poster-ink);
+    rotate: 1.6deg;
+
+    &:nth-of-type(3n) {
+      rotate: -2.2deg;
+    }
+  }
+
+  &__name {
+    @include display(clamp(18px, 1.5vw, 24px));
+
+    line-height: 1;
+  }
+
+  &__stop--poster &__name {
+    font-size: clamp(24px, 2vw, 32px);
+  }
+
+  &__text {
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  &__stop--note &__name {
+    font-size: 16px;
+  }
+
+  &__stop--note &__text {
+    font-size: 15px;
+  }
+
+  // Post-it: datum klein onderaan rechts, met de hand erbij geschreven.
+  &__when {
+    margin-top: auto;
+    padding-top: 6px;
+    opacity: 0.75;
+    text-align: right;
+
+    @include mono(13px);
+  }
+
+  // Affiche: het jaartal als groot drukwerk onderaan.
+  &__year {
+    margin-top: auto;
+
+    @include display(clamp(48px, min(5.6vw, 9vh), 88px));
+
+    line-height: 0.8;
+  }
+
+  // Knopje op de lijn: een rond rood stickertje met een plus. Bewust geen punaise, want de cursor is er al een.
+  // Open: de plus draait tot een kruisje.
   &__dot {
     position: absolute;
-    top: -2px;
-    left: -46px;
+    top: 18px;
+    left: -53px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
     width: 30px;
     height: 30px;
     padding: 0;
-    border: 0;
+    border: 2px solid var(--poster);
     border-radius: 50%;
-    background: radial-gradient(circle, var(--black) 0 6px, transparent 7px) var(--work);
-    box-shadow: inset 0 0 0 3px var(--black);
+    background: var(--red-deep);
+    color: var(--poster);
+    box-shadow: 0 3px 6px rgb(0 0 0 / 0.45);
     transition:
       scale $switch $ease,
       background-color $switch $ease;
 
     &:hover,
     &[aria-expanded='true'] {
-      scale: 1.25;
-      background-color: var(--white);
+      scale: 1.15;
+      background-color: var(--poster-ink);
     }
 
-    // A ping ring while hovered: "there is more here".
-    &::after {
-      content: '';
-      position: absolute;
-      inset: -5px;
-      border: 2px solid var(--black);
-      border-radius: 50%;
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    &:hover::after {
-      animation: c-route-ping 1s $ease infinite;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      &:hover::after {
-        animation: none;
-      }
+    &:focus-visible {
+      outline: 3px solid var(--poster);
+      outline-offset: 3px;
     }
   }
 
-  &__when {
-    @include mono(13px);
+  &__plus {
+    font: 800 20px/1 var(--font-display);
+    translate: 0 -1px;
+    transition: rotate $switch $ease;
 
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    [aria-expanded='true'] > & {
+      rotate: 45deg;
+    }
   }
 
-  &__name {
-    font-size: clamp(24px, 2.2vw, 34px);
-  }
-
-  // The extra line: hidden until the dot is hovered, focused or opened.
+  // De extra regel: verborgen tot de punaise gehoverd, gefocust of geopend is.
   &__more {
     display: none;
-    margin-top: 6px;
+    margin-top: 4px;
     padding: 10px 12px;
-    border-radius: 8px;
-    background: var(--black);
-    color: var(--white);
+    background: var(--poster-ink);
+    color: var(--poster);
     font-size: 15px;
+    line-height: 1.4;
   }
 
   &__stop.is-open &__more {
     display: block;
   }
 
-  &__alongside {
+  // Chiro-strook: een lange groene snipe met 2017 en 2026 vast op de uiteinden.
+  &__lane {
     display: flex;
-    flex-direction: column;
-    gap: 6px;
+    align-items: center;
+    gap: 16px;
     max-width: 560px;
     margin-top: 40px;
-    padding: 18px 22px;
-    border-radius: $radius;
-    background: var(--contact);
-    color: var(--white);
+    padding: 14px 18px;
+    background: var(--contact) var(--tex-grain) 0 0 / 200px 200px;
+    color: var(--poster);
+    clip-path: polygon(0 6%, 1% 0, 99% 4%, 100% 0, 99.6% 50%, 100% 100%, 1% 95%, 0 100%, 0.4% 50%);
+    rotate: -0.4deg;
   }
 
-  // ----- Desktop: sticky, sideways -----
+  &__lane-end {
+    flex: none;
+
+    @include display(clamp(22px, 2vw, 32px));
+  }
+
+  &__lane-text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  &__lane-inner {
+    display: block;
+
+    .is-horizontal & {
+      width: max-content;
+    }
+  }
+
+  // ----- Desktop: vast scherm, de baan schuift opzij -----
   &.is-horizontal {
     padding-block: 0;
   }
@@ -154,20 +280,29 @@ $line-y: 70px;
     justify-content: center;
     height: 100vh;
     overflow: hidden;
+    padding-top: 64px; // onder de menubalk
+  }
+
+  // Desktop: de post-it hangt rechts onder de strook, over het begin van de baan.
+  &.is-horizontal &__intro {
+    position: absolute;
+    top: calc(100% - 18px);
+    right: $page-pad;
+    z-index: 3;
+    margin: 0;
   }
 
   &.is-horizontal &__track {
-    position: relative;
     display: grid;
-    grid-auto-columns: $stop-w;
-    grid-auto-flow: column;
+    grid-template-columns: var(--cols);
     width: max-content;
-    padding-top: 20px;
+    padding-top: 12px;
+    padding-bottom: 96px; // plaats voor de Chiro-strook
   }
 
   &.is-horizontal &__line {
     position: absolute;
-    top: 20px;
+    top: 12px;
     left: $page-pad;
     display: block;
     overflow: visible;
@@ -179,41 +314,78 @@ $line-y: 70px;
     stroke-linecap: round;
 
     &--ghost {
-      stroke: rgb(21 19 17 / 0.25);
+      stroke: rgb(239 236 228 / 0.28);
       stroke-dasharray: 3 9;
     }
 
     &--drawn {
-      stroke: var(--black);
+      stroke: var(--red);
       stroke-dasharray: 1;
       stroke-dashoffset: 1;
     }
   }
 
   &.is-horizontal &__stops {
-    display: contents; // each stop becomes a column of the track grid
+    display: contents; // elke halte wordt een kolom van de baan
   }
 
+  // De halte hangt onder de lijn; de punaise zit op de lijn (x = 24 px, y = $line-y van de baan).
   &.is-horizontal &__stop {
     grid-row: 1;
-    min-height: 330px;
-    padding: 150px 32px 0 0;
+    align-self: start;
+    margin: $hang $gap 0 0;
   }
 
-  // Dot centred on the line: x = 24 px into the stop, y = $line-y.
+  &.is-horizontal &__stop--note {
+    aspect-ratio: 1;
+    margin-top: $hang + 28px; // post-its hangen iets lager dan de affiches
+  }
+
+  &.is-horizontal &__stop--poster {
+    min-height: clamp(240px, 37vh, 330px);
+  }
+
+  // Lage schermen (laptops): strook en haltes iets compacter, zodat alles in één scherm past.
+  @media (max-height: 820px) {
+    &.is-horizontal &__title {
+      font-size: clamp(22px, 3.2vw, 44px);
+    }
+
+    &.is-horizontal &__stop--note {
+      aspect-ratio: auto;
+      min-height: 180px;
+    }
+  }
+
   &.is-horizontal &__dot {
-    top: $line-y - 15px;
+    top: $line-y - 15px - $hang;
     left: 24px - 15px;
   }
 
-  // Desktop: the extra line fades in, with its space kept so nothing jumps.
+  &.is-horizontal &__stop--note &__dot {
+    top: $line-y - 15px - $hang - 28px;
+  }
+
+  // Desktop: de extra regel schuift in beeld, met zijn plaats al vrijgehouden zodat niets verspringt.
   &.is-horizontal &__more {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    left: 0;
     display: block;
     opacity: 0;
-    translate: 0 6px;
+    translate: 0 -6px;
+    pointer-events: none;
     transition:
       opacity $switch $ease,
       translate $switch $ease;
+  }
+
+  // Een halte die openstaat ligt boven de Chiro-strook, anders valt de extra regel eronder.
+  &.is-horizontal &__stop:hover,
+  &.is-horizontal &__stop:focus-within,
+  &.is-horizontal &__stop.is-open {
+    z-index: 4;
   }
 
   &.is-horizontal &__stop:hover &__more,
@@ -223,36 +395,12 @@ $line-y: 70px;
     translate: 0 0;
   }
 
-  // The Chiro lane runs under the stops from 2017 (stop 6) to now. Its label slides along inside the
-  // lane (scripts/route.ts), so it stays in view while the stops pass above it.
-  &.is-horizontal &__alongside {
-    grid-row: 2;
-    grid-column: 6 / -1;
-    display: block;
+  &.is-horizontal &__lane {
+    position: absolute;
+    bottom: 12px;
+    left: calc(#{$page-pad} + var(--lane-left));
+    right: calc(#{$page-pad} + #{$gap});
     max-width: none;
-    margin: 24px 0 0;
-    padding: 16px 0;
-    overflow: hidden;
-  }
-
-  &.is-horizontal &__lane-label {
-    display: flex;
-    align-items: baseline;
-    gap: 16px;
-    width: max-content;
-    max-width: 640px;
-    padding-inline: 22px;
-  }
-}
-
-@keyframes c-route-ping {
-  from {
-    opacity: 0.9;
-    scale: 0.8;
-  }
-
-  to {
-    opacity: 0;
-    scale: 1.7;
+    margin: 0;
   }
 }

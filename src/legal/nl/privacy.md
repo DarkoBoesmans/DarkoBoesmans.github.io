@@ -1,7 +1,7 @@
 ---
 title: Privacybeleid
 description: "Wat er met je gegevens gebeurt op het portfolio van Darko Boesmans: geen cookies, geen tracking, het formulier opent enkel je eigen mailapp."
-updated: '2026-10-19'
+updated: '2026-12-22'
 ---
 
 **Kort:** deze website verzamelt, bewaart of deelt geen persoonsgegevens. Als je me mailt, gebruik ik je bericht alleen om te antwoorden.
@@ -31,7 +31,7 @@ Als je me mailt, ontvang ik je e-mailadres, je naam als je mailapp die meestuurt
 
 ## Instellingen op je toestel
 
-De site onthoudt je taal- en themakeuze in je browser. Zie het [cookiebeleid](/nl/cookies/).
+De site onthoudt je taalkeuze in je browser. Zie het [cookiebeleid](/nl/cookies/).
 
 ## Kinderen
 

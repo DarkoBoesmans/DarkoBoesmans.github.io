@@ -52,6 +52,11 @@ const image = new URL('/images/og-en.jpg', site).href;
       })();
     </script>
     <noscript><meta http-equiv="refresh" content="0; url=/en/" /></noscript>
+    <!-- Geen witte flits tijdens het doorsturen: meteen de kleur van de muur. -->
+    <style>
+      html { background: #1f1d1a; color: #efece4; color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; }
+      a { color: inherit; }
+    </style>
   </head>
   <body>
     <p><a href="/en/">English</a> · <a href="/nl/">Nederlands</a></p>

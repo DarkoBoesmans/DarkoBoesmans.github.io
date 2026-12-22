@@ -26,10 +26,22 @@
 }
 
 // Papiertextuur + een lichte glansstreep, voor alles wat een affiche is.
+// Papier: korrel + lijmkreukels als transparante tegels (werkt op elke inktkleur, geen blend-modes).
+// Elk affiche schuift de tegels anders (--tex-x, --tex-y), zodat geen twee vellen gelijk zijn.
 @mixin paper {
   background-color: var(--poster);
-  background-image: var(--noise-paper), linear-gradient(100deg, transparent 38%, rgb(255 255 255 / 0.16) 47%, transparent 56%);
-  background-blend-mode: multiply, normal;
+  background-image:
+    linear-gradient(100deg, transparent 38%, rgb(255 255 255 / 0.12) 47%, transparent 56%),
+    var(--tex-wrinkles),
+    var(--tex-grain);
+  background-position:
+    0 0,
+    var(--tex-x, 0) var(--tex-y, 0),
+    var(--tex-y, 0) var(--tex-x, 0);
+  background-size:
+    100% 100%,
+    720px 720px,
+    200px 200px;
   color: var(--poster-ink);
 }
 
@@ -47,4 +59,36 @@
   font-size: 15px;
   font-weight: 500;
   line-height: 1.3;
+}
+
+// Naam + logo als één link (nav en footer): bij hover of focus trekt het logo recht en worden beide rood.
+// Het logo heeft zelf geen aparte hover meer, anders zijn er twee effecten.
+@mixin brand-hover {
+  justify-self: start;
+
+  .c-snipe--mark {
+    pointer-events: none; // de hover hoort bij de hele link
+  }
+
+  &:hover,
+  &:focus-visible {
+    .c-snipe--mark {
+      background-color: var(--red);
+      color: var(--poster);
+      rotate: 0deg;
+      translate: 0 -2px;
+    }
+
+    [class$='__name'] {
+      color: var(--red);
+      -webkit-text-stroke-color: var(--red);
+    }
+  }
+}
+
+// Duotoon, zoals de affichefoto's (die zijn al zo gedrukt): grijs met een warme inkt. Voor screenshots,
+// zodat alle beelden op de muur dezelfde druk hebben. Kleur terug: filter: none.
+@mixin duotone {
+  filter: grayscale(1) sepia(0.22) contrast(1.08) brightness(0.96);
+  transition: filter 320ms ease-out;
 }

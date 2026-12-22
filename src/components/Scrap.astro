@@ -1,0 +1,23 @@
+---
+// Oud affiche: gescheurd en half overplakt, achter een sectie, vaak half buiten beeld. Puur decor (aria-hidden).
+// Twee soorten:
+// - met print: een houtsnede uit het publieke domein (public/images/woodcuts, tools/woodcuts/make.py),
+//   met de echte titel en het jaartal eronder, zoals op een oude prent;
+// - zonder print: grote letters, voor iets dat je meteen leest (Chiro, 2026).
+// Positie en grootte via --x / --y / --w / --tilt (in % van de sectie), kleur via tone.
+interface Props {
+  tone?: 'paper' | 'gold' | 'green' | 'red';
+  big?: string;
+  small?: string;
+  print?: 'printer' | 'poster-painter' | 'type-founder' | 'rhinoceros';
+  style?: string;
+}
+
+const { tone = 'paper', big, small, print, style } = Astro.props;
+---
+
+<div class:list={['c-poster c-scrap', `c-scrap--${tone}`, { 'c-scrap--print': print }]} style={style} aria-hidden="true">
+  {print && <span class="c-woodcut c-scrap__print" style={`--cut: url('/images/woodcuts/${print}.webp')`} />}
+  {big && <p class="c-scrap__big">{big}</p>}
+  {small && <p class="c-scrap__small">{small}</p>}
+</div>

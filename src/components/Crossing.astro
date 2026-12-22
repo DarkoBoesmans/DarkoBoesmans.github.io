@@ -1,0 +1,22 @@
+---
+// Kruising: twee brede snipes die schuin over de naad tussen twee secties geplakt zijn, zoals op een
+// volgeplakte muur. Hoofdletters, om en om vol en uitgespaard. Ze schuiven elk een andere kant op terwijl
+// je scrolt (data-drift, scripts/scroll.ts). Puur decor: de woorden staan ook in de secties zelf.
+interface Props {
+  a: string[];
+  b: string[];
+}
+
+const { a, b } = Astro.props;
+// Genoeg herhaling om ook op een breed scherm tijdens het schuiven geen gat te laten.
+const fill = (words: string[]): string[] => [...words, ...words, ...words, ...words];
+---
+
+<div class="c-crossing" aria-hidden="true">
+  <p class="c-crossing__strip c-crossing__strip--a" data-drift="-0.35">
+    {fill(a).map((word) => <span>{word}</span>)}
+  </p>
+  <p class="c-crossing__strip c-crossing__strip--b" data-drift="0.3">
+    {fill(b).map((word) => <span>{word}</span>)}
+  </p>
+</div>

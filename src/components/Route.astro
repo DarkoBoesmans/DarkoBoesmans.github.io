@@ -1,7 +1,9 @@
 ---
-// Route: the non-linear path from 1999 to now, on gold. Desktop: the track slides sideways while the
-// visitor simply scrolls down, and the line draws itself, two loops and all (scripts/route.ts).
-// Each dot is a button: hover, focus or tap shows a little more. Phones and reduced motion: a vertical list.
+// Route: het niet zo rechte pad van 1999 tot nu, op de muur. De grote momenten hangen als affiche,
+// de stappen ertussen als post-it. Een rode lijn loopt over alle punaises. Desktop: de baan schuift opzij
+// terwijl je gewoon naar beneden scrollt, en de lijn tekent zichzelf, lussen en al (scripts/route.ts).
+// Onder de haltes loopt de Chiro-strook van 2017 tot 2026. Elk rood knopje (+) op de lijn opent: hover, focus of tik
+// toont iets meer. Telefoon en reduced motion: een lijst.
 import { t, type Lang } from '../i18n';
 
 interface Props {
@@ -11,16 +13,32 @@ interface Props {
 const { lang } = Astro.props;
 const r = t(lang).route;
 
-// The line, drawn at real size (1 unit = 1 px), so nothing gets stretched.
-const STOP_W = 300; // must match $stop-w in _route.scss
+// Grote momenten (zelfde volgorde in beide talen): geboren, naar Informatica, Devine, WDD, Expertum, nu.
+const KEY = new Set([0, 3, 6, 10, 11, 12]);
+const POSTER_W = 380; // kolombreedte incl. tussenruimte, moet kloppen met _route.scss
+const NOTE_W = 250;
+const PIN_X = 24; // punaise: zoveel px van de linkerrand van een halte
+const LANE_FROM = 5; // "2016 tot 2018": de Chiro-strook start halverwege deze halte (2017)
+
+const stops = r.stops.map((stop, i) => ({
+  ...stop,
+  key: KEY.has(i),
+  year: stop.when.match(/\d{4}/)?.[0] ?? stop.when,
+}));
+const cols = stops.map((s) => (s.key ? POSTER_W : NOTE_W));
+const left = (i: number): number => cols.slice(0, i).reduce((a, b) => a + b, 0);
+const width = left(stops.length);
+const laneYears = r.alongsideWhen.match(/\d{4}/g) ?? [];
+const laneLeft = left(LANE_FROM) + cols[LANE_FROM] / 2;
+
+// De lijn, op ware grootte (1 eenheid = 1 px), dus niets wordt uitgerekt.
 const Y = 70;
-const LOOPS = new Set([4, 9]); // after the re-exams, and after the knee: back to school
-const x = (i: number): number => i * STOP_W + 24;
-let line = `M${x(0)} ${Y}`;
-for (let i = 0; i < r.stops.length - 1; i++) {
-  const a = x(i);
-  const b = x(i + 1);
-  const w = STOP_W;
+const LOOPS = new Set([4, 9]); // na de herexamens, en na de knie: terug naar school
+let line = `M${PIN_X} ${Y}`;
+for (let i = 0; i < stops.length - 1; i++) {
+  const a = left(i) + PIN_X;
+  const b = left(i + 1) + PIN_X;
+  const w = b - a;
   if (LOOPS.has(i)) {
     line +=
       ` C${a + w * 0.5} ${Y - 70} ${a + w * 0.95} ${Y - 30} ${a + w * 0.7} ${Y + 15}` +
@@ -31,18 +49,17 @@ for (let i = 0; i < r.stops.length - 1; i++) {
     line += ` C${a + w * 0.35} ${Y + d} ${b - w * 0.35} ${Y - d} ${b} ${Y}`;
   }
 }
-const width = r.stops.length * STOP_W;
 line += ` L${width} ${Y}`;
 ---
 
-<section id="route" class="c-route" aria-labelledby="route-title" data-route data-cursor="ink">
+<section id="route" class="c-route c-wall" aria-labelledby="route-title" data-route data-dark>
   <div class="c-route__sticky">
-    <div class="o-container c-route__head">
-      <h2 class="c-route__title" id="route-title" data-reveal>{r.titleA} <span class="u-outline">{r.titleB}</span></h2>
-      <p class="c-route__intro" data-reveal>{r.intro}</p>
+    <div class="c-route__head">
+      <h2 class="c-route__title" id="route-title">{r.titleA} {r.titleB}</h2>
+      <p class="c-route__intro">{r.intro}</p>
     </div>
 
-    <div class="c-route__track" data-route-track>
+    <div class="c-route__track" data-route-track style={`--cols: ${cols.map((c) => `${c}px`).join(' ')}`}>
       <svg class="c-route__line" width={width} height="140" viewBox={`0 0 ${width} 140`} aria-hidden="true" focusable="false">
         <path class="c-route__path c-route__path--ghost" d={line}></path>
         <path class="c-route__path c-route__path--drawn" d={line} pathLength="1" data-route-path></path>
@@ -50,8 +67,8 @@ line += ` L${width} ${Y}`;
 
       <ol class="c-route__stops">
         {
-          r.stops.map((stop, i) => (
-            <li class="c-route__stop">
+          stops.map((stop, i) => (
+            <li class:list={['c-route__stop', stop.key ? 'c-route__stop--poster' : 'c-route__stop--note']} style={`--n: ${i}`}>
               <button
                 class="c-route__dot"
                 type="button"
@@ -59,21 +76,32 @@ line += ` L${width} ${Y}`;
                 aria-controls={`route-more-${i}`}
                 aria-label={`${r.more} ${stop.title}`}
                 data-route-dot
-              />
-              <span class="c-route__when">{stop.when}</span>
+              >
+                <span class="c-route__plus" aria-hidden="true">+</span>
+              </button>
               <h3 class="c-route__name">{stop.title}</h3>
-              <p>{stop.text}</p>
+              <p class="c-route__text">{stop.text}</p>
               <p class="c-route__more" id={`route-more-${i}`}>{stop.more}</p>
+              {stop.key ? (
+                <p class="c-route__year">
+                  <span class="u-visually-hidden">{stop.when}</span>
+                  <span aria-hidden="true">{stop.year}</span>
+                </p>
+              ) : (
+                <p class="c-route__when">{stop.when}</p>
+              )}
+              {stop.key && <span class="c-poster__tape" style="top: -12px; right: 14%" aria-hidden="true" />}
             </li>
           ))
         }
       </ol>
 
-      <div class="c-route__alongside">
-        <p class="c-route__lane-label" data-route-lane>
-          <span class="c-route__when">{r.alongsideWhen}</span>
-          {r.alongside}
+      <div class="c-route__lane" style={`--lane-left: ${laneLeft}px`} data-route-lane>
+        <span class="c-route__lane-end" aria-hidden="true">{laneYears[0]}</span>
+        <p class="c-route__lane-text" data-route-lane-text>
+          <span class="c-route__lane-inner"><span class="u-visually-hidden">{r.alongsideWhen}:</span> {r.alongside}</span>
         </p>
+        <span class="c-route__lane-end" aria-hidden="true">{laneYears[1]}</span>
       </div>
     </div>
   </div>

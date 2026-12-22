@@ -1,114 +1,120 @@
-// Hero: een stuk muur van 100vh. Desktop: affiche over kolom 2 tot 8 van het muurraster, pas aan een nagel
-// in kolom 9 tot 11, obsessies-affiche rechtsonder. Telefoon: alles onder elkaar, het affiche eerst.
-// Regel gebroken (docs/DESIGN.md): het A0-affiche is groter dan de muur en loopt onderaan van het scherm af.
+// Hero: één muur van precies één scherm, van rand tot rand volgeplakt. Geen balken:
+// bovenaan plakken snipes (de navigatie), onderaan loopt een brede snipe over de projectaffiches.
+//
+// Desktop: gulden snede over de breedte. Links (38,2 %) het naamaffiche, rechts (61,8 %) de flyer.
+// Onderaan een rij projectaffiches die onder de schermrand doorloopt. x in % van de breedte, y in --u
+// (1 % van de muurhoogte), zodat de compositie op elk formaat dezelfde blijft.
+// Telefoon en tablet: alles onder elkaar, projectaffiches in twee of drie kolommen.
 @use '../settings/tokens' as *;
 @use '../tools/mixins' as *;
 
 .c-hero {
-  // Kleur van de kopregel: licht op beton, inkt op de gekalkte muur (licht thema).
-  --frame-ink: var(--poster);
-
-  min-height: 100svh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-bottom: 32px;
   overflow: clip;
 
-  [data-theme='light'] & {
-    --frame-ink: var(--poster-ink);
-  }
-
-  // Desktop: precies één scherm; wat lager hangt (het A0-affiche) loopt eraf.
   @include from($bp-lg) {
+    --u: calc(max(100svh, 640px) / 100);
+
+    display: block;
     height: max(100svh, 640px);
+    padding: 0;
   }
 
-  // ---- Kopregel: merk links, links in het midden, schakelaars rechts ----
-  &__frame {
+  // ---- Snipes bovenaan: merk, navigatie, taal en thema ----
+  &__snipes {
     position: relative;
-    z-index: 5;
+    z-index: 10;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    height: $nav-h + 8px;
-    padding-inline: $page-pad;
-    color: var(--frame-ink);
-  }
+    gap: 10px 16px;
+    padding: 14px $page-pad 0;
 
-  &__brand {
-    display: grid;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-  }
-
-  &__mark {
-    width: 40px;
-    height: 40px;
-    color: currentcolor;
+    @include from($bp-lg) {
+      position: absolute;
+      inset: 0 0 auto;
+      padding-top: calc(2 * var(--u));
+    }
   }
 
   &__links {
     display: flex;
-    gap: clamp(4px, 2vw, 28px);
-
-    a {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
-      padding-inline: 6px;
-      font-size: 15px;
-      font-weight: 600;
-      text-decoration: underline;
-      text-decoration-thickness: 1px;
-      text-underline-offset: 6px;
-      text-decoration-color: transparent;
-      transition:
-        text-decoration-color $switch $ease,
-        text-underline-offset $switch $ease;
-
-      &:hover {
-        text-decoration-color: currentcolor;
-        text-underline-offset: 3px;
-      }
-    }
+    gap: clamp(6px, 1vw, 14px);
 
     @include below($bp-md) {
-      display: none;
+      order: 3;
+      justify-content: center;
+      width: 100%;
     }
   }
 
-  // De schakelaars staan op beton: lichte rand, licht actief vlak.
-  .c-toggles {
-    --ink: var(--frame-ink);
-    --paper: var(--wall);
-    --hairline: rgb(128 128 128 / 0.2);
+  // ---- Brede snipe onderaan, over de projectaffiches ----
+  &__scroll {
+    z-index: 8;
+    justify-content: center;
+    margin: -14% -2% 0;
+    overflow: hidden;
 
-    color: var(--frame-ink);
-  }
+    > span:not(.c-snipe__solid) {
+      color: transparent;
+      -webkit-text-stroke: max(1.5px, 0.03em) var(--poster);
+    }
 
-  // ---- Muur: raster van 12 kolommen ----
-  &__wall {
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(12, 1fr);
-    padding-inline: $page-pad;
-    padding-top: clamp(8px, 2vh, 24px);
-
-    @include below($bp-lg) {
-      display: flex;
-      flex-direction: column;
-      gap: 40px;
-      padding-bottom: 72px;
+    @include from($bp-lg) {
+      position: absolute;
+      right: -2%;
+      bottom: calc(3 * var(--u));
+      left: -2%;
+      margin: 0;
     }
   }
 
-  // ---- Oude laag uit 1999, gescheurd, half verdekt ----
+  // Desktop: elk vel op zijn plek.
+  @include from($bp-lg) {
+    &__slot,
+    &__old {
+      position: absolute;
+      left: var(--x);
+      top: calc(var(--y) * var(--u));
+    }
+
+    &__old {
+      height: calc(var(--h) * var(--u));
+    }
+
+    &__slot {
+      top: 64%;
+      width: 22%;
+    }
+  }
+
+  // ---- Oude lagen ----
   &__old {
-    grid-column: 1 / span 4;
-    grid-row: 1;
-    align-self: start;
-    margin-top: 6vh;
-    margin-left: -12%;
-    padding: clamp(24px, 3vw, 44px);
+    aspect-ratio: 1 / 1.414;
+    padding: 6%;
+    clip-path: polygon(0 0, 100% 0, 97% 12%, 100% 26%, 95% 41%, 99% 57%, 93% 71%, 98% 86%, 94% 100%, 0 100%);
+    box-shadow: none;
+    filter: brightness(0.82) saturate(0.8);
+
+    &--a {
+      --x: 24%;
+      --y: -22;
+      --h: 52;
+      --tilt: 2deg;
+    }
+
+    &--b {
+      --x: 74%;
+      --y: -30;
+      --h: 50;
+      --tilt: -1.5deg;
+      --tex-x: 300px;
+    }
 
     @include below($bp-lg) {
       display: none;
@@ -116,42 +122,175 @@
   }
 
   &__old-title {
-    @include display(clamp(48px, 7vw, 120px));
+    color: transparent;
+    -webkit-text-stroke: 2px var(--poster-ink);
+
+    @include display(19cqi);
 
     max-width: 4ch;
   }
 
   &__old-date {
-    margin-top: 24px;
+    margin-top: 6cqi;
 
     @include mono(15px);
   }
 
-  // ---- Het A0-affiche ----
-  &__poster {
-    z-index: 1;
-    grid-column: 2 / span 7;
-    grid-row: 1;
-    display: flex;
-    flex-direction: column;
-    gap: clamp(16px, 2.4vh, 28px);
-    padding: clamp(20px, 3vw, 48px);
-    padding-top: clamp(24px, 3.4vw, 52px);
+  // ---- Projectaffiches ----
+  &__projects {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    margin: 0 -4vw;
+    padding: 0;
+    list-style: none;
+
+    @include from($bp-md) {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    @include from($bp-lg) {
+      display: contents;
+    }
+  }
+
+  // Het vak draagt de scheefstand en de schaduw (een eigen laag eronder): een drop-shadow-filter
+  // zou bij elk frame van het plakken opnieuw berekend worden. Onder een omgekrulde hoek zie je de schaduw.
+  &__slot {
+    aspect-ratio: 1 / 1.414;
 
     @include below($bp-lg) {
-      aspect-ratio: auto;
-      padding-bottom: 96px;
+      position: relative;
+    }
+
+    rotate: var(--tilt, 0deg);
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 2% 1% 0;
+      box-shadow: 0 14px 24px -6px rgb(0 0 0 / 0.6);
+      opacity: 0;
+      transition: opacity $paste $ease;
+    }
+
+    // Hover: het vel komt naar voren en schuift een stukje omhoog, zodat je meer ziet.
+    @media (hover: hover) and (pointer: fine) {
+      transition: translate 280ms $ease;
+
+      &:hover,
+      &:focus-within {
+        z-index: 9; // boven de snipe onderaan, zodat je het hele vel ziet
+        translate: 0 -24%;
+      }
+    }
+
+    &:has(.is-pasted)::before,
+    html:not(.js) &::before {
+      opacity: 1;
+    }
+
+    .c-poster {
+      --tilt: 0deg;
+
+      width: 100%;
+      height: 100%;
+    }
+
+    // Telefoon/tablet: vellen overlappen en staan om en om scheef.
+    @include below($bp-lg) {
+      margin-bottom: -10%;
+
+      &:nth-child(odd) {
+        --tilt: -1.6deg;
+      }
+
+      &:nth-child(even) {
+        --tilt: 1.4deg;
+
+        translate: 0 12%;
+      }
+    }
+
+    &--tjoepbiljart {
+      --x: 1.2%;
+      --tilt: -1.6deg;
+    }
+
+    &--garderobe {
+      --x: 20.2%;
+      --tilt: 1.2deg;
+      --tex-x: 200px;
+
+      margin-top: 1.5%;
+    }
+
+    &--bosfeesten {
+      --x: 39.2%;
+      --tilt: -0.8deg;
+      --tex-x: 410px;
+      --tex-y: 90px;
+    }
+
+    &--chiro {
+      --x: 58.2%;
+      --tilt: 1.6deg;
+      --tex-y: 330px;
+
+      margin-top: 1%;
+    }
+
+    &--portfolio {
+      --x: 77.2%;
+      --tilt: -1.1deg;
+      --tex-x: 520px;
+    }
+  }
+
+  // ---- Het naamaffiche: de smalle kant ----
+  &__poster {
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    --pp: clamp(16px, 2.6vw, 44px);
+    --bleed: 18%; // ruim, zodat sticker, plakband en schaduw buiten het vel zichtbaar blijven
+
+    gap: clamp(8px, 1.2vw, 22px);
+    margin-inline: 8px;
+    padding: var(--pp);
+
+    @include from($bp-lg) {
+      position: absolute;
+      top: calc(11 * var(--u));
+      left: 1.4%;
+      width: 35.6%;
+      height: calc(51 * var(--u));
+      margin: 0;
+    }
+
+    // Het rode puntraster loopt over het hele vel, niet alleen over de foto.
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle, var(--red) 32%, transparent 35%) 0 0 / 7px 7px;
+      opacity: 0.2;
+      pointer-events: none;
+    }
+
+    > :not(.c-hero__photo, .c-poster__tape) {
+      position: relative;
+      z-index: 1;
     }
   }
 
   &__print {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
 
-    @include mono(13px);
+    @include mono(max(12px, 1.5cqi));
   }
 
-  // Naam: elke regel even breed als het affiche (container query units), zoals op een echt affiche.
+  // Naam: elke regel even breed als het affiche (container query units).
   &__name {
     display: flex;
     flex-direction: column;
@@ -168,34 +307,31 @@
   }
 
   &__first {
-    font-size: 19.6cqi;
+    font-size: 22.4cqi;
   }
 
+  // Uitgespaard: geen vulling, het papier en het puntraster schijnen erdoor.
   &__last {
-    --outline-bg: var(--poster);
-
-    font-size: 12.3cqi;
-  }
-
-  &__body {
-    display: grid;
-    grid-template-columns: 1fr 1.05fr;
-    gap: clamp(16px, 2.4vw, 32px);
-    align-items: start;
-
-    @include below($bp-lg) {
-      grid-template-columns: 1fr;
-    }
+    font-size: 13.7cqi; // gemeten: even breed als DARKO (22,4cqi)
+    color: transparent;
+    -webkit-text-stroke: max(2px, 0.035em) var(--poster-ink);
   }
 
   &__info {
     display: flex;
     flex-direction: column;
-    gap: 28px;
+    gap: 2.4cqi;
+    max-width: 52%;
+    margin-top: auto;
+
+    @include below($bp-lg) {
+      max-width: none;
+      gap: 20px;
+    }
   }
 
   &__role {
-    font-size: clamp(22px, 2.4vw, 38px);
+    font-size: max(14px, 3.3cqi);
     font-weight: 800;
     font-stretch: 112%;
     line-height: 1;
@@ -203,41 +339,27 @@
     text-wrap: balance;
   }
 
-  &__actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px 20px;
-  }
-
-  &__contact {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    font-weight: 600;
-    text-underline-offset: 4px;
-    transition: text-underline-offset $switch $ease;
-
-    &:hover {
-      text-underline-offset: 8px;
-    }
-  }
-
-  // Rasterfoto in één inkt: grijs en hard gedrukt, rood puntraster eroverheen.
+  // Rasterfoto in één inkt, tot op de rand van het vel; de naam is erover gedrukt.
   &__photo {
-    position: relative;
-    aspect-ratio: 4 / 5;
-    overflow: hidden;
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 46%;
+    height: 62%;
 
     @include below($bp-lg) {
-      display: none;
+      position: relative;
+      width: auto;
+      height: auto;
+      aspect-ratio: 4 / 3;
+      margin: 0 calc(-1 * var(--pp)) calc(-1 * var(--pp));
     }
 
     img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: 50% 30%;
+      object-position: 50% 28%;
       filter: grayscale(1) contrast(1.55) brightness(1.06);
       mix-blend-mode: multiply;
     }
@@ -246,60 +368,38 @@
       content: '';
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle, var(--red) 36%, transparent 39%) 0 0 / 8px 8px;
+      background: radial-gradient(circle, var(--red) 36%, transparent 39%) 0 0 / 7px 7px;
       mix-blend-mode: screen;
       opacity: 0.85;
     }
   }
 
-  // ---- Sticker: half op het affiche, half op de muur ----
-  // Linksonder over de rand van het affiche en de oude laag: botst met niets wat je moet lezen.
-  // Regel gebroken: de sticker loopt over de linker- en onderrand van het scherm.
-  &__sticker {
-    --size: clamp(140px, min(16vw, 22vh), 230px);
-
-    position: absolute;
-    bottom: -2vh;
-    left: 0.5vw;
+  // ---- Flyer: de brede kant van de gulden snede ----
+  &__board {
     z-index: 3;
-    width: var(--size);
-    font-size: calc(var(--size) * 0.084); // tekst schaalt mee, zodat ONMIDDELLIJK altijd op één regel past
+    margin-inline: 8px;
+    transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 500ms $ease;
+
+    @include from($bp-lg) {
+      position: absolute;
+      top: calc(10 * var(--u));
+      left: 39.6%;
+      width: 58.6%;
+      height: calc(52 * var(--u));
+      margin: 0;
+      rotate: 0.7deg;
+    }
 
     @include below($bp-lg) {
-      top: 400px;
-      right: 3vw;
-      bottom: auto;
-      left: auto;
-      --size: 168px;
-
-      padding: 1.2em;
-      font-size: 11.5px;
+      margin-top: 28px;
     }
   }
 
-  // ---- Pas aan de nagel ----
-  &__pass {
-    z-index: 2;
-    grid-column: 9 / span 4;
-    grid-row: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-
-    .c-badge__card {
-      width: min(100%, 340px, calc((100svh - 300px) * 0.62));
-    }
-
-    // Telefoon: de pas hangt achter het affiche, de lanyard verdwijnt erachter.
-    @include below($bp-lg) {
-      z-index: 0;
-      margin-top: -40px;
-
-      .c-badge__lanyard {
-        margin-top: -420px;
-      }
+  @include below($bp-lg) {
+    &__projects {
+      margin-top: 24px;
+      padding-bottom: 12%;
     }
   }
-
-
 }

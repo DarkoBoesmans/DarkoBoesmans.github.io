@@ -1,8 +1,10 @@
 ---
-// Contact: a red plane (the contact colour) with the invitation, and a plain plane with a form
-// that opens the visitor's own mail app. Behaviour lives in scripts/contact.ts.
+// Contact, op de muur: links (61,8 %) een groen affiche met de uitnodiging, rechts (38,2 %) het formulier
+// als papieren bestelbon dat je eigen mailapp opent (scripts/contact.ts). Onderaan je naam, uitgespaard
+// over de volle breedte van het scherm: bewust buiten de container.
 import Icon from './Icon.astro';
 import { t, type Lang } from '../i18n';
+import Scrap from './Scrap.astro';
 
 interface Props {
   lang: Lang;
@@ -11,18 +13,24 @@ interface Props {
 const { lang } = Astro.props;
 const d = t(lang);
 const c = d.contact;
+const h = d.hero;
+const mailto = `mailto:darkoboesmans@gmail.com?subject=${encodeURIComponent(h.mailSubject)}&body=${encodeURIComponent(h.mailBody)}`;
 ---
 
-<section id="contact" class="o-section c-contact">
+<section id="contact" class="o-section c-wall c-contact" data-dark>
+  <Scrap print="rhinoceros" small="Rhinocerus · Albrecht Dürer, 1515" style="--x: 72%; --y: 2%; --w: 32%; --tilt: -3deg; --ratio: 1.4" />
   <div class="o-container">
-
-    <div class="c-board c-contact__board" data-reveal>
-      <div class="c-plane c-plane--contact c-contact__intro">
-        <h2 class="c-contact__title">{c.title[0]} <span class="u-outline">{c.title[1]}</span></h2>
+    <div class="c-contact__board">
+      <div class="c-poster c-contact__intro" style="--tilt: -0.8deg" data-paste>
+        <a class="c-roundel c-roundel--button c-contact__avail" href={mailto}>
+          <span>{h.avail}</span>
+          <span class="c-roundel__cta">{h.availCta} ↗</span>
+        </a>
+        <h2 class="c-contact__title"><span class="c-contact__outline">{c.title[0]}</span> <span class="c-contact__big" data-fit>{c.title[1]}</span></h2>
         <p class="c-contact__text">{c.text}</p>
         <div class="c-contact__actions">
-          <button class="c-button c-button--on-contact" type="button" data-copy-email data-ok={c.copied} data-fail={c.copyFail} aria-live="polite">
-            <span data-copy-label>darkoboesmans@gmail.com</span>
+          <button class="c-button" type="button" data-copy-email data-ok={c.copied} data-fail={c.copyFail} aria-live="polite">
+            <span data-copy-label>darkoboesmans@&#8203;gmail.com</span>
             <span class="c-button__icon"><Icon name="copy" size={18} /></span>
           </button>
           <a class="c-contact__social" href="https://github.com/DarkoBoesmans" target="_blank" rel="noopener noreferrer" aria-label={`GitHub (${d.hero.newTab})`}>
@@ -32,9 +40,11 @@ const c = d.contact;
             <Icon name="linkedin" size={22} />
           </a>
         </div>
+        <span class="c-poster__tape" style="top: -12px; left: 10%" aria-hidden="true"></span>
       </div>
 
-      <div class="c-plane c-contact__panel">
+      <div class="c-poster c-contact__panel" style="--tilt: 1deg; --tex-x: 340px" data-paste>
+        <span class="c-poster__tape" style="top: -12px; right: 12%; --tape-tilt: 6deg" aria-hidden="true"></span>
         <form class="c-form" novalidate data-contact-form data-err-message={c.errMessage} data-subject={c.subject} data-project={c.project} data-what-it-is={c.whatItIs}>
           <fieldset>
             <legend class="c-form__legend">{c.kindsLegend}</legend>
@@ -62,7 +72,7 @@ const c = d.contact;
             {c.note} <a href={`/${lang}/privacy/`}>{c.privacy}</a>.
           </p>
 
-          <button class="c-button c-button--ink" type="submit">
+          <button class="c-button c-button--brush" type="submit">
             {c.send}
             <span class="c-button__icon"><Icon name="arrow-right" /></span>
           </button>

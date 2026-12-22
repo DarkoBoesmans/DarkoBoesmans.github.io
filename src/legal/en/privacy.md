@@ -1,7 +1,7 @@
 ---
 title: Privacy policy
 description: "What happens to your data on Darko Boesmans' portfolio: no cookies, no tracking, and the contact form only opens your own mail app."
-updated: '2026-10-19'
+updated: '2026-12-22'
 ---
 
 **In short:** this website does not collect, store or share your personal data. If you email me, I use your message only to reply.
@@ -31,7 +31,7 @@ When you email me, I receive your email address, your name if your mail app incl
 
 ## Settings stored on your device
 
-The site remembers your language and theme choice in your browser. See the [cookie policy](/en/cookies/).
+The site remembers your language choice in your browser. See the [cookie policy](/en/cookies/).
 
 ## Children
 

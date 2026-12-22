@@ -1,5 +1,6 @@
 ---
-// Layout for the Markdown legal pages (privacy, cookies, terms, legal notice).
+// Layout voor de juridische pagina's (privacy, cookies, voorwaarden, colofon): de titel op de muur,
+// de tekst op één lang papieren affiche, zoals een officieel bericht van de gemeente.
 import Base from './Base.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
@@ -23,12 +24,14 @@ const date = new Date(updated).toLocaleDateString(lang === 'nl' ? 'nl-BE' : 'en-
 
 <Base lang={lang} title={`${title} | Darko Boesmans`} description={description}>
   <Nav lang={lang} always />
-  <main id="main" class="o-section">
+  <main id="main" class="o-section c-wall" data-dark>
     <article class="c-legal">
       <h1 class="c-legal__title">{title}</h1>
       <p class="c-legal__updated">{d.legalUpdated}: <time datetime={updated}>{date}</time></p>
-      <div class="c-legal__body">
+      <div class="c-poster c-legal__body" style="--tilt: -0.3deg">
         <slot />
+        <span class="c-poster__tape" style="top: -12px; left: 6%" aria-hidden="true"></span>
+        <span class="c-poster__tape" style="top: -12px; right: 6%; --tape-tilt: 7deg" aria-hidden="true"></span>
       </div>
     </article>
   </main>

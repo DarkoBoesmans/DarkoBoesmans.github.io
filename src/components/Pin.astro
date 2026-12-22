@@ -1,0 +1,30 @@
+---
+// Punaise in een schuin (isometrisch) zicht: rode kop met glimlicht, kraag, en de stalen naald.
+// De punt van de naald ligt op (4, 44) in een vak van 48 x 48: dat is het "klikpunt".
+// De as loopt schuin naar rechtsboven; de schijven staan daar loodrecht op (ellipsen op 45 graden).
+interface Props {
+  class?: string;
+  size?: number;
+}
+
+const { class: className, size = 48 } = Astro.props;
+---
+
+<svg class={className} width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+  <!-- Naald: van de punt tot onder de kraag, met een lichte rand -->
+  <path d="M4 44 L21 27" stroke="#2a2724" stroke-width="3.4" stroke-linecap="round" />
+  <path d="M4 44 L21 27" stroke="#c9c5bd" stroke-width="1.8" stroke-linecap="round" />
+  <!-- Kraag: brede platte schijf waar de naald in zit -->
+  <ellipse cx="22" cy="26" rx="10" ry="3.6" transform="rotate(45 22 26)" fill="#8f2416" stroke="#151311" stroke-width="1" />
+  <!-- Hals: onderkant rond (ellips eronder), zijkanten met een inktlijn -->
+  <ellipse cx="22.5" cy="24.5" rx="3.7" ry="1.4" transform="rotate(45 22.5 24.5)" fill="#9c2817" stroke="#151311" stroke-width="1" />
+  <path d="M19.9 21.9 L26.9 14.9 L32.1 20.1 L25.1 27.1 Z" fill="#b8301e" />
+  <path d="M19.9 21.9 L26.9 14.9 M32.1 20.1 L25.1 27.1" stroke="#151311" stroke-width="1" />
+  <!-- Kop: cilinder, onderkant rond -->
+  <ellipse cx="29" cy="21" rx="7.9" ry="3" transform="rotate(45 29 21)" fill="#a92c1b" stroke="#151311" stroke-width="1" />
+  <path d="M23.4 15.4 L30.4 8.4 L41.6 19.6 L34.6 26.6 Z" fill="#c2361f" />
+  <path d="M23.4 15.4 L30.4 8.4 M41.6 19.6 L34.6 26.6" stroke="#151311" stroke-width="1" />
+  <!-- Bovenkant van de kop, met glimlicht -->
+  <ellipse cx="36" cy="14" rx="7.9" ry="3" transform="rotate(45 36 14)" fill="#e8553d" stroke="#151311" stroke-width="1" />
+  <ellipse cx="34.4" cy="12.6" rx="3" ry="1.1" transform="rotate(45 34.4 12.6)" fill="#fff" opacity="0.6" />
+</svg>

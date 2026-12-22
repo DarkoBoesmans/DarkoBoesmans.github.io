@@ -2,16 +2,25 @@
 // Klaar = lettertypes, hero-beelden gedecodeerd, window load én een reeks vloeiende frames,
 // zodat de intro-animatie daarna niet hapert. De teller zelf hapert wel, met opzet:
 // sprongetjes en pauzes lezen als echt laden, een gladde lijn als nep.
-const PRINT_MIN = 2000; // ms: minimaal zo lang printen, zodat je de pass kan lezen
+const PRINT_MIN = 1300; // ms: minimaal zo lang printen, zodat je de pass kan lezen
 const SAFETY_MAX = 8000; // ms: hangt er iets, dan gaat de loader toch weg (CSS-failsafe ligt erna)
-const STAMP_HOLD = 700;
-const EXIT = 750;
+const STAMP_HOLD = 380;
+const EXIT = 520;
 const KEY = 'db-loaded';
+const LANG_KEY = 'db-lang';
+
+const store = (key: string, value: string, area: Storage = localStorage): void => {
+  try {
+    area.setItem(key, value);
+  } catch {
+    // Opslag geblokkeerd: de keuze wordt gewoon niet onthouden.
+  }
+};
 
 // Vloeiend = zoveel frames na elkaar onder de drempel; geeft op na SMOOTH_TIMEOUT (trage toestellen).
 const SMOOTH_FRAMES = 10;
 const SMOOTH_MAX_DELTA = 25; // ms
-const SMOOTH_TIMEOUT = 1500;
+const SMOOTH_TIMEOUT = 900;
 
 const random = (min: number, max: number): number => min + Math.random() * (max - min);
 
@@ -44,8 +53,8 @@ export function initLoader(): void {
     return;
   }
 
-  // Alles wat meteen beweegt: de hero (badge, portret) en de loader zelf.
-  const images = [...document.querySelectorAll<HTMLImageElement>('[data-hero] img, [data-loader] img')];
+  // Alles wat meteen beweegt: de hero (naamaffiche, portret) en de loader zelf.
+  const images = [...document.querySelectorAll<HTMLImageElement>('[data-hero] img:not([loading="lazy"]), [data-loader] img')];
   const assets = [document.fonts.ready, ...images.map((img) => img.decode().catch(() => undefined)), pageLoaded()];
   // De laatste stap telt pas als de rest binnen is: dan meten we of de animatie vloeiend kan lopen.
   const tasks = [...assets, Promise.all(assets).then(smoothFrames)];
@@ -56,17 +65,38 @@ export function initLoader(): void {
   let shown = 0;
   let burstTo = 0;
   let pauseUntil = 0;
+  let finished = false;
+  // De loader (één keer per sessie) wacht altijd op een taalkeuze; de taal van deze pagina staat al klaar.
+  let chosen = false;
+  const current = loader.querySelector<HTMLAnchorElement>('[data-loader-lang].is-current');
 
   const finish = (): void => {
+    if (finished) return;
+    finished = true;
+    root.classList.remove('is-choosing');
     root.classList.add('is-granted');
-    try {
-      sessionStorage.setItem(KEY, '1');
-    } catch {
-      // Storage blocked: the loader simply shows again next time.
-    }
+    store(KEY, '1', sessionStorage);
     window.setTimeout(() => root.classList.add('is-loaded'), STAMP_HOLD);
     window.setTimeout(() => root.classList.remove('is-loading', 'is-granted'), STAMP_HOLD + EXIT);
   };
+
+  loader.querySelectorAll<HTMLAnchorElement>('[data-loader-lang]').forEach((link) =>
+    link.addEventListener('click', (event) => {
+      store(LANG_KEY, link.dataset.loaderLang ?? 'en');
+      if (link === current) {
+        // Zelfde taal: blijven, en verder zodra alles geladen is.
+        event.preventDefault();
+        chosen = true;
+        link.classList.add('is-picked');
+        if (shown >= 1) finish();
+        return;
+      }
+      // Andere taal: daarheen, zonder daar de loader nog eens te tonen.
+      store(KEY, '1', sessionStorage);
+      event.preventDefault();
+      window.location.href = link.href + window.location.hash;
+    }),
+  );
 
   const tick = (now: number): void => {
     const elapsed = now - start;
@@ -78,9 +108,9 @@ export function initLoader(): void {
       if (shown >= burstTo - 0.002) {
         // Sprong klaar: even stilstaan, dan een nieuwe sprong van willekeurige grootte.
         // Zolang er nog iets laadt: kleine sprongen, soms een lange pauze. Daarna: grotere sprongen, korte pauzes.
-        burstTo = Math.min(ceiling, shown + (ready ? random(0.08, 0.24) : random(0.03, 0.14)));
-        const long = !ready && Math.random() < 0.15;
-        pauseUntil = now + (long ? random(450, 800) : ready ? random(70, 220) : random(80, 300));
+        burstTo = Math.min(ceiling, shown + (ready ? random(0.1, 0.26) : random(0.04, 0.16)));
+        const long = !ready && Math.random() < 0.1;
+        pauseUntil = now + (long ? random(300, 520) : ready ? random(40, 130) : random(60, 200));
       } else {
         shown += (burstTo - shown) * 0.22;
         if (burstTo === 1 && shown > 0.995) shown = 1;
@@ -91,7 +121,11 @@ export function initLoader(): void {
     loader.style.setProperty('--p', shown.toFixed(3));
 
     if (shown < 1) requestAnimationFrame(tick);
-    else finish();
+    else if (chosen) finish();
+    else {
+      root.classList.add('is-choosing');
+      current?.focus({ preventScroll: true });
+    }
   };
 
   requestAnimationFrame(tick);

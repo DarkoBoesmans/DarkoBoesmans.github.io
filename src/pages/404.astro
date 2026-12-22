@@ -1,5 +1,6 @@
 ---
-// Not-found page, in both languages because GitHub Pages serves one 404 for the whole site.
+// Niet-gevonden-pagina, in twee talen omdat GitHub Pages één 404 voor de hele site toont.
+// Op de muur: een reusachtige 404 en een affiche dat er half over geplakt is.
 import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
 ---
@@ -10,13 +11,18 @@ import Nav from '../components/Nav.astro';
     if (location.pathname.toLowerCase().startsWith('/bosfeesten')) location.replace('/bosfeesten/404.html');
   </script>
   <Nav lang="en" always />
-  <main id="main" class="o-section">
-    <article class="c-legal">
-      <h1 class="c-legal__title">This page does not exist.</h1>
-      <div class="c-legal__body">
-        <p>The link may be old or mistyped. <a href="/en/">Go to the homepage</a>.</p>
-        <p lang="nl-BE">Deze pagina bestaat niet. De link is misschien oud of verkeerd getypt. <a href="/nl/">Naar de homepagina</a>.</p>
-      </div>
+  <main id="main" class="o-section c-wall c-lost" data-dark>
+    <p class="c-lost__code" aria-hidden="true">404</p>
+    <article class="c-poster c-lost__sheet" style="--tilt: -1.5deg">
+      <h1 class="c-lost__title">This page does not exist.</h1>
+      <p>The link may be old or mistyped. Someone pasted over this poster.</p>
+      <a class="c-button c-button--brush" href="/en/">Go to the homepage →</a>
+      <hr />
+      <p class="c-lost__title c-lost__title--small" lang="nl-BE">Deze pagina bestaat niet.</p>
+      <p lang="nl-BE">De link is misschien oud of verkeerd getypt. Iemand heeft over dit affiche geplakt.</p>
+      <a class="c-button c-button--brush" href="/nl/" lang="nl-BE">Naar de homepagina →</a>
+      <span class="c-poster__tape" style="top: -12px; left: 8%" aria-hidden="true"></span>
+      <span class="c-poster__tape" style="top: -12px; right: 8%; --tape-tilt: 7deg" aria-hidden="true"></span>
     </article>
   </main>
 </Base>

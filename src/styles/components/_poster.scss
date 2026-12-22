@@ -1,35 +1,33 @@
-// Affiche: papier in een A-formaat (1 : √2), met textuur, scheefstand, plakband en een gescheurde rand.
+// Affiche: papier in een A-formaat (1 : √2), met korrel en lijmkreukels, scheefstand en plakband.
 // Plakken: [data-paste] komt gekruld binnen en wordt met één veeg plat gestreken (.is-pasted, scripts/paste.ts).
-// De natte lijmglans droogt daarna op. Onder reduced motion hangt alles meteen plat.
+// Projectaffiches zijn links: op hover krult de hoek rechtsonder om (motion verb: papier).
+// Alle clip-paths hebben vijf punten, zodat plakken en omkrullen vloeiend in elkaar overgaan.
 @use '../settings/tokens' as *;
 @use '../tools/mixins' as *;
+
+// --peel is geregistreerd, zodat de browser hem zelf animeert: de uitgeknipte hoek (clip-path) en het
+// omgekrulde stukje (c-poster__peel) lezen dezelfde waarde en vouwen dus exact samen om.
+@property --peel {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
 
 .c-poster {
   @include paper;
 
+  --peel: 0px;
+
   position: relative;
+  display: block;
   container-type: inline-size;
   rotate: var(--tilt, 0deg);
   box-shadow:
-    0 1px 0 rgb(0 0 0 / 0.2),
-    0 22px 40px -12px rgb(0 0 0 / 0.55);
-
-  // Formaten (staand). Liggend: --landscape.
-  &--a0,
-  &--a1,
-  &--a2,
-  &--a3,
-  &--a4 {
-    aspect-ratio: 1 / 1.414;
-  }
+    0 1px 0 rgb(0 0 0 / 0.25),
+    0 14px 26px -14px rgb(0 0 0 / 0.6);
 
   &--landscape {
     aspect-ratio: 1.414 / 1;
-  }
-
-  // Gescheurde rechterrand (oude lagen).
-  &--torn {
-    clip-path: polygon(0 0, 100% 0, 96% 9%, 99% 21%, 93% 33%, 97% 46%, 91% 58%, 96% 71%, 90% 84%, 95% 100%, 0 100%);
   }
 
   // Inktkleuren voor volle affiches.
@@ -37,19 +35,10 @@
     background-color: var(--work);
   }
 
-  &--green {
-    background-color: var(--contact);
-    color: var(--poster);
-  }
-
-  &--red {
-    background-color: var(--red);
-    color: var(--poster);
-  }
-
   // Plakband over een hoek: halftransparant papier.
   &__tape {
     position: absolute;
+    z-index: 3;
     width: 110px;
     height: 32px;
     background: var(--tape);
@@ -64,42 +53,41 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(115deg, transparent 20%, rgb(255 255 255 / 0.32) 45%, transparent 70%);
+    z-index: 4;
+    background: linear-gradient(115deg, transparent 20%, rgb(255 255 255 / 0.3) 45%, transparent 70%);
     opacity: 0;
     pointer-events: none;
   }
 
+  // Ruim buiten het vel, zodat plakband en schaduw zichtbaar blijven.
   .js &[data-paste] {
-    clip-path: inset(0 0 100% 0);
-    transform: perspective(1200px) rotateX(-14deg) translateY(-18px);
+    --b: var(--bleed, 8%);
+
+    clip-path: polygon(calc(0% - var(--b)) calc(0% - var(--b)), calc(100% + var(--b)) calc(0% - var(--b)), calc(100% + var(--b)) calc(100% + var(--b)), calc(100% + var(--b)) calc(100% + var(--b)), calc(0% - var(--b)) calc(100% + var(--b)));
+  }
+
+  .js &[data-paste]:not(.is-pasted) {
+    clip-path: polygon(calc(0% - var(--b)) calc(0% - var(--b)), calc(100% + var(--b)) calc(0% - var(--b)), calc(100% + var(--b)) 0, calc(100% + var(--b)) 0, calc(0% - var(--b)) 0);
+    transform: perspective(1200px) rotateX(-12deg) translateY(-14px);
     transform-origin: 50% 0;
   }
 
   .js &[data-paste].is-pasted {
-    clip-path: inset(0 0 0 0);
-    transform: none;
     transition:
       clip-path $paste $ease,
-      transform calc($paste + 200ms) $ease;
+      transform calc($paste + 120ms) $ease;
 
+    // Zonder 'both': na de veeg valt de glans terug op zijn plek, anders blijft hij verschoven
+    // naast het vel hangen en maakt hij de pagina breder dan het scherm.
     &::after {
-      animation: c-poster-glue 1600ms $paste ease-out both;
+      animation: c-poster-glue 1100ms $paste ease-out backwards;
     }
-  }
-
-  // Gescheurde affiches houden hun scheur ook na het plakken.
-  .js &--torn[data-paste].is-pasted {
-    clip-path: polygon(0 0, 100% 0, 96% 9%, 99% 21%, 93% 33%, 97% 46%, 91% 58%, 96% 71%, 90% 84%, 95% 100%, 0 100%);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .js &[data-paste] {
+    .js &[data-paste]:not(.is-pasted) {
       clip-path: none;
       transform: none;
-    }
-
-    .js &--torn[data-paste] {
-      clip-path: polygon(0 0, 100% 0, 96% 9%, 99% 21%, 93% 33%, 97% 46%, 91% 58%, 96% 71%, 90% 84%, 95% 100%, 0 100%);
     }
 
     &::after {
@@ -120,6 +108,309 @@
   }
 }
 
+// ---- Projectaffiche: een link, elk project zijn eigen drukwerk ----
+.c-poster--project {
+  // Let op: cqi op het vel zelf rekent met de viewport (het vel ís de container). Daarom % en px hier,
+  // cqi alleen in de kinderen.
+  --ink: var(--poster-ink);
+  --peel-max: 64px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 3%;
+  aspect-ratio: 1 / 1.414;
+  box-shadow: none; // de schaduw komt van de ouder (drop-shadow), want clip-path knipt box-shadow weg
+  clip-path: polygon(0 0, calc(100% - var(--peel)) 0, 100% var(--peel), 100% 100%, 0 100%);
+  padding: 0; // zo is 100cqi de volle breedte van het vel
+  overflow: hidden;
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    --peel 280ms $ease,
+    translate 280ms $ease;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      --peel: var(--peel-max);
+
+      translate: 0 -3px;
+    }
+  }
+
+  &:focus-visible {
+    --peel: var(--peel-max);
+
+    outline: none;
+    box-shadow: inset 0 0 0 5px var(--red); // binnen de clip-path, dus zichtbaar
+  }
+
+  &:active {
+    translate: 0 1px;
+  }
+
+  .js &[data-paste].is-pasted {
+    clip-path: polygon(0 0, calc(100% - var(--peel)) 0, 100% var(--peel), 100% 100%, 0 100%);
+    transition:
+      --peel 280ms $ease,
+      translate 280ms $ease,
+      transform calc($paste + 120ms) $ease;
+  }
+}
+
+// cqw en niet cqi: de soort staat rechtop, en cqi volgt de schrijfrichting van het element zelf.
+.c-poster__kind {
+  @include mono(max(11px, 4.4cqw));
+}
+
+// Titel: zo groot dat de langste regel de breedte vult (--fit = aantal tekens, gezet in Hero.astro).
+.c-poster__title {
+  display: flex;
+  flex-direction: column;
+  margin-inline: -0.03em;
+
+  @include display(calc(86cqi / (var(--fit) * 1.02)));
+
+  line-height: 0.84;
+
+  color: var(--t, var(--ink));
+
+  span {
+    display: block;
+    white-space: nowrap;
+  }
+
+  // Laatste regel uitgespaard: alleen de omtrek gedrukt, het papier schijnt erdoor.
+  span:last-child:not(:first-child) {
+    color: transparent;
+    -webkit-text-stroke: max(1.5px, 0.03em) var(--t, var(--ink));
+  }
+}
+
+// Foto: altijd al in duotoon gedrukt (public/images/posters), dus geen filters of blend-modes nodig.
+.c-poster__photo {
+  position: absolute;
+  z-index: 0;
+  max-width: none;
+  object-fit: cover;
+}
+
+.c-poster__kind,
+.c-poster__title,
+.c-poster__desc,
+.c-poster__meta,
+.c-poster__go {
+  position: absolute;
+  z-index: 2;
+}
+
+// Extra vorm per affiche (strepen, blokken). Standaard niet getoond.
+.c-poster__shape {
+  display: none;
+}
+
+// Korte uitleg in het onderste deel: op desktop zie je die pas als het affiche omhoog schuift.
+.c-poster__desc {
+  right: 7cqi;
+  bottom: 21cqi;
+  left: 7cqi;
+  font-size: max(12px, 4.4cqi);
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: pretty;
+
+  // Telefoon: het vel is te klein voor lopende tekst; de uitleg staat ook bij het werk verderop.
+  @include below($bp-md) {
+    display: none;
+  }
+}
+
+// Soort project: klein en rechtop langs de rechterrand, als drukinformatie (niet als label boven de titel).
+.c-poster__kind {
+  top: 18cqi;
+  right: 4cqi;
+  writing-mode: vertical-rl;
+}
+
+.c-poster__title {
+  top: 7cqi;
+  left: 7cqi;
+}
+
+.c-poster__meta {
+  right: 22cqi;
+  bottom: 8cqi;
+  left: 7cqi;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1em;
+
+  @include mono(max(11px, 4cqi));
+}
+
+.c-poster__go {
+  right: 7cqi;
+  bottom: 6cqi;
+  font-size: 12cqi;
+  font-weight: 800;
+  line-height: 1;
+}
+
+// De omgekrulde hoek rechtsboven (de onderkant zit vaak onder een ander vel of de band):
+// de achterkant van het papier, gespiegeld over de vouwlijn.
+// Schaalt vanuit de hoek mee met --peel, zodat hij precies op de uitgeknipte hoek past.
+.c-poster__peel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 5;
+  width: var(--peel); // volgt --peel van het vel: geen eigen animatie
+  aspect-ratio: 1;
+  background: linear-gradient(225deg, transparent 50%, #f6f3ea 50%, #d8d3c6 72%, #b9b3a5 100%);
+  clip-path: polygon(0 0, 0 100%, 100% 100%);
+  pointer-events: none;
+
+  @media (hover: none) {
+    display: none;
+  }
+}
+
+// ---- Drukwerk per project: Swiss style ----
+// Raster van 7cqi marge, één foto groot en schuin of rond uitgesneden, letters eroverheen of erachter.
+// Het bovenste deel (~60 %) moet het werk doen: de onderkant zit op desktop onder de band.
+
+// Tjoepbiljart: biljartlaken, gouden bal, de tafel schuin eronder.
+.c-poster--tjoepbiljart {
+  --ink: var(--work);
+
+  background-color: #1d4a35;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 26cqi;
+    right: -20cqi;
+    z-index: 1;
+    width: 62cqi;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--work);
+    box-shadow: inset -4cqi -5cqi 0 rgb(0 0 0 / 0.18);
+  }
+
+  .c-poster__photo {
+    top: 40cqi;
+    left: -8cqi;
+    width: 104cqi;
+    height: 70cqi;
+    rotate: -5deg;
+  }
+}
+
+// Garderobe: de pet staat vóór de letters, zoals een uitgeknipt product.
+.c-poster--garderobe {
+  --t: var(--red);
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 11cqi;
+    right: 7cqi;
+    left: 7cqi;
+    border-top: 0.8cqi solid var(--red);
+  }
+
+  .c-poster__photo {
+    top: 40cqi;
+    right: -22cqi;
+    z-index: 3;
+    width: 96cqi;
+    height: auto;
+    object-fit: contain;
+    rotate: -14deg;
+    filter: drop-shadow(0 3cqi 3cqi rgb(0 0 0 / 0.3));
+  }
+}
+
+// Bosfeesten: de menigte tot aan een schuine snede, de titel valt over de rand.
+// Goud papier en onderaan een blok inktstrepen, zodat ook de onderkant drukwerk is.
+.c-poster--bosfeesten {
+  background-color: var(--work);
+
+  .c-poster__kind {
+    color: var(--poster);
+  }
+
+  .c-poster__title span:last-child {
+    color: var(--ink);
+    -webkit-text-stroke: 0;
+  }
+
+  .c-poster__shape {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    display: block;
+    height: 46cqi;
+    background: repeating-linear-gradient(-32deg, var(--poster-ink) 0 2.4cqi, transparent 2.4cqi 6cqi);
+    clip-path: polygon(0 38%, 100% 0, 100% 100%, 0 100%);
+    opacity: 0.9;
+  }
+
+  .c-poster__desc {
+    bottom: 48cqi;
+  }
+
+  .c-poster__meta,
+  .c-poster__go {
+    padding: 0.2em 0.45em;
+    background: var(--work);
+  }
+
+  .c-poster__photo {
+    inset: 0 0 auto;
+    width: 100%;
+    height: 76cqi;
+    clip-path: polygon(0 0, 100% 0, 100% 62%, 0 100%);
+  }
+
+  .c-poster__title {
+    top: 52cqi;
+  }
+}
+
+// Chiro Popov: rond uitgesneden kampfoto, titel er half overheen.
+.c-poster--chiro {
+  --ink: var(--poster);
+
+  background-color: var(--red);
+
+  .c-poster__photo {
+    top: 26cqi;
+    left: 14cqi;
+    width: 92cqi;
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+}
+
+// Dit portfolio: de muur zelf, schuin, met de titel uitgespaard erover.
+.c-poster--portfolio {
+  --ink: var(--poster);
+
+  background-color: var(--poster-ink);
+
+  .c-poster__photo {
+    top: 30cqi;
+    left: 4cqi;
+    width: 118cqi;
+    height: 74cqi;
+    rotate: -8deg;
+    box-shadow: 0 2cqi 5cqi rgb(0 0 0 / 0.5);
+  }
+}
+
 // Ronde sticker over een affiche: één per scherm, in affiche-rood.
 .c-roundel {
   display: grid;
@@ -128,7 +419,7 @@
   aspect-ratio: 1;
   padding: 1.3em; // in em: een %-padding rekent met de breedte van de ouder
   border-radius: 50%;
-  background: var(--red);
+  background: var(--red-deep); // kleine tekst: het diepere rood haalt het contrast
   color: var(--poster);
   box-shadow: 0 10px 22px -8px rgb(0 0 0 / 0.5);
   rotate: -12deg;
@@ -139,4 +430,44 @@
   font-stretch: 100%;
   line-height: 0.95;
   overflow-wrap: anywhere;
+}
+
+// Als knop: echt aanklikbaar (mail). Bij hover draait de sticker bij en komt hij los van het papier.
+.c-roundel--button {
+  display: grid;
+  align-content: center;
+  gap: 0.5em;
+  text-decoration: none;
+  transition:
+    rotate 280ms $ease,
+    scale 160ms $ease,
+    box-shadow 280ms $ease;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      rotate: -4deg;
+      scale: 1.05;
+      box-shadow: 0 18px 30px -10px rgb(0 0 0 / 0.55);
+    }
+  }
+
+  &:active {
+    scale: 0.96;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--poster);
+    outline-offset: 4px;
+  }
+}
+
+.c-roundel__cta {
+  justify-self: center;
+  padding: 0.35em 0.8em;
+  border-radius: 999px;
+  background: var(--poster);
+  color: var(--red-deep);
+  font-size: 0.72em;
+  font-stretch: 100%;
+  letter-spacing: 0;
 }

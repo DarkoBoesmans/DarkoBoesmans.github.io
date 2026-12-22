@@ -1,8 +1,10 @@
 ---
-// About, in short: what drives me (three bold one-liners), the nagging idea, my skills as a stamp card
-// ("Statistics for nerds", target of the hero hall) and life outside work as two stickers. The path lives in Route.
+// Over mij, op dezelfde muur als de hero: de titel op de muur gedrukt, daaronder affiches op de gulden snede
+// (rood citaat breed, "wat mij drijft" smal), de vaardigheden als stempelkaart, het leven naast het werk als
+// twee kleine affiches en de voetnoot als snipe. Het pad zit in Route.
 import Icon from './Icon.astro';
 import { t, type Lang } from '../i18n';
+import Scrap from './Scrap.astro';
 import { aboutPhoto } from '../data/media';
 
 interface Props {
@@ -22,30 +24,31 @@ const stickers = [
 ] as const;
 ---
 
-<section id="about" class="o-section c-about">
+<section id="about" class="o-section c-wall c-about" data-dark>
+  <Scrap print="poster-painter" small="Der Briefmaler · Jost Amman, 1568" style="--x: 87%; --y: 50%; --w: 17%; --tilt: 4deg" />
   <div class="o-container">
-    <h2 class="c-about__title" data-reveal data-parallax="-0.06">{a.title[0]} <span class="u-outline">{a.title[1]}</span></h2>
+    <h2 class="c-about__title">{a.title.join(' ')}</h2>
 
-    <div class="c-board c-about__board" data-reveal>
-      <blockquote class="c-plane c-plane--about c-about__quote">
-        <span class="c-plane__label">{a.quoteLabel}</span>
+    <div class="c-about__grid">
+      <blockquote class="c-poster c-about__quote" style="--tilt: -1deg" data-paste>
+        <span class="u-visually-hidden">{a.quoteLabel}</span>
         <span class="c-about__quote-text">{a.quote}</span>
+        <span class="c-poster__tape" style="top: -12px; left: 8%" aria-hidden="true"></span>
       </blockquote>
-      <div class="c-plane c-about__drives">
+      <div class="c-poster c-about__drives" style="--tilt: 1.2deg; --tex-x: 260px" data-paste>
         <h3>{a.drives}</h3>
         <ul>
           {a.drivesItems.map((item) => <li><strong>{item.lead}</strong> {item.text}</li>)}
         </ul>
+        <span class="c-poster__tape" style="top: -12px; right: 10%; --tape-tilt: 6deg" aria-hidden="true"></span>
       </div>
-      {aboutPhoto && <img class="c-plane" src={aboutPhoto} alt={a.photoAlt} loading="lazy" />}
+      {aboutPhoto && <img class="c-poster c-about__photo" src={aboutPhoto} alt={a.photoAlt} loading="lazy" data-paste />}
     </div>
 
-    <section id="toolkit" class="c-stamps" aria-labelledby="stamps-title" data-reveal>
-      <div class="c-stamps__head">
+    <section id="toolkit" class="c-stamps" aria-labelledby="stamps-title">
+      <div class="c-poster c-stamps__card" style="--tilt: -0.4deg; --tex-y: 180px" data-paste>
         <h3 class="c-stamps__title" id="stamps-title">{a.skillsTitle}</h3>
         <p class="c-stamps__intro">{a.skillsIntro}</p>
-      </div>
-      <div class="c-stamps__card">
         {
           a.skills.map((group, g) => (
             <div class="c-stamps__row">
@@ -60,24 +63,27 @@ const stickers = [
             </div>
           ))
         }
+        <span class="c-poster__tape" style="top: -12px; left: 3%" aria-hidden="true"></span>
+        <span class="c-poster__tape" style="top: -12px; right: 3%; --tape-tilt: 8deg" aria-hidden="true"></span>
       </div>
     </section>
 
-    <div class="c-about__beyond" data-reveal>
-      <h3>{a.beyond}</h3>
+    <div class="c-about__beyond">
+      <h3 class="c-about__sub" data-reveal>{a.beyond}</h3>
       <div class="c-about__stickers">
         {
           a.beyondItems.map((item, i) => (
-            <article class={`c-sticker c-sticker--${stickers[i].tone}`}>
-              <span class="c-sticker__icon"><Icon name={stickers[i].icon} size={40} /></span>
+            <article class={`c-poster c-sticker c-sticker--${stickers[i].tone}`} style={`--tilt: ${i ? 1.6 : -2}deg`} data-paste>
+              <span class="c-sticker__icon"><Icon name={stickers[i].icon} size={44} /></span>
               <h4 class="c-sticker__title">{item.title}</h4>
               <p>{item.text}</p>
+              <span class="c-poster__tape" style={`top: -12px; ${i ? 'right' : 'left'}: 12%`} aria-hidden="true"></span>
             </article>
           ))
         }
       </div>
     </div>
 
-    <p class="c-about__note">{a.note}</p>
+    <p class="c-about__note" data-reveal>{a.note}</p>
   </div>
 </section>

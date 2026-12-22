@@ -1,6 +1,6 @@
 ---
 // Top navigation. On the home page it slides in once the visitor scrolls past the hero (scripts/scroll.ts);
-// on legal pages it is always there. Each link lights up in the colour of its section.
+// on legal pages it is always there. Een strook inkt met snipes erop, zoals de hero.
 import Mark from './Mark.astro';
 import Toggles from './Toggles.astro';
 import { t, type Lang } from '../i18n';
@@ -15,22 +15,22 @@ const { lang, always = false } = Astro.props;
 const d = t(lang);
 const home = `/${lang}/`;
 const links = [
-  { href: '#about', label: d.nav.about, key: 'about' },
-  { href: '#work', label: d.nav.work, key: 'work' },
-  { href: '#contact', label: d.nav.contact, key: 'contact' },
+  { href: '#work', label: d.nav.work },
+  { href: '#about', label: d.nav.about },
+  { href: '#contact', label: d.nav.contact },
 ];
 ---
 
 <header class:list={['c-nav', { 'c-nav--always': always }]} inert={!always}>
   <nav class="c-nav__bar" aria-label={d.nav.label}>
     <a class="c-nav__brand" href={`${home}#top`}>
-      <Mark class="c-nav__mark" />
-      <span class="c-nav__name">Darko<br />Boesmans</span>
+      <span class="c-snipe c-snipe--mark"><Mark /></span>
+      <span class="c-nav__name"><span>Darko</span><span>Boesmans</span></span>
     </a>
     <div class="c-nav__links">
       {
-        links.map((l) => (
-          <a class={`c-nav__link c-nav__link--${l.key}`} href={`${home}${l.href}`}>
+        links.map((l, i) => (
+          <a class="c-snipe" href={`${home}${l.href}`} style={`--tilt: ${[-1.2, 0.8, -0.5][i]}deg`}>
             {l.label}
           </a>
         ))

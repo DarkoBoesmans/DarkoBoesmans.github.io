@@ -4,14 +4,22 @@ import type { Dict } from './index';
 
 export const nl: Dict = {
   meta: {
-    title: 'Darko Boesmans | Design Engineer & Front-End Developer',
+    title: 'Darko Boesmans | Designer en front-end developer uit België',
     description: 'Darko Boesmans, design engineer en front-end developer uit België. Websites die snel en toegankelijk zijn en net goed bewegen. Nu beschikbaar.',
     imageAlt: 'Toegangspas van Darko Boesmans, design engineer en front-end developer, met de woorden Onmiddellijk beschikbaar',
   },
+  // Decor: woorden op de kruisende stroken tussen secties en op de oude affiches erachter.
+  wall: {
+    toAbout: { a: ['Over mij', 'Design engineer', 'Front-end', 'België'], b: ['Toegankelijk', 'Snel', 'Responsive', 'Getest'] },
+    toRoute: { a: ['Mijn pad', '1999', 'Tot nu', 'Allesbehalve recht'], b: ['Informatica', 'Devine', 'WDD', 'Expertum'] },
+    toWork: { a: ['Werk', 'Vijf projecten', 'Game', 'Lookbook', 'Chiro'], b: ['TypeScript', 'JavaScript', 'SCSS', 'PHP'] },
+    toContact: { a: ['Contact', 'Onmiddellijk beschikbaar', 'Mail me'], b: ['Website', 'Webapp', 'Design', 'Iets anders'] },
+    scraps: { edition: 'Editie' },
+  },
   skip: 'Naar de inhoud',
   nav: { label: 'Hoofdmenu', about: 'Over mij', work: 'Werk', contact: 'Contact' },
-  toggles: { lang: 'Taal', theme: 'Donker thema' },
-  loader: { label: 'Je toegangspas wordt geprint', granted: 'Toegang verleend' },
+  toggles: { lang: 'Taal' },
+  loader: { label: 'Je affiche wordt geplakt', lines: ['Even', 'plakken'], granted: 'Geplakt' },
   hero: {
     alt: 'Portret van Darko Boesmans',
     pass: 'All access',
@@ -23,6 +31,10 @@ export const nl: Dict = {
     fair: 'Designbeurs 2026',
     legend: { work: 'Werk', about: 'Over mij', contact: 'Contact', info: 'Info' },
     avail: 'Onmiddellijk beschikbaar',
+    availCta: 'Mail me',
+    board: ['Hier kan', 'jouw project', 'hangen.'],
+    tear: 'Scheur af',
+    where: 'Waar',
     front: 'Front-end',
     dev: 'Ontwikkeling',
     obs: 'Huidige obsessies',
@@ -48,9 +60,9 @@ export const nl: Dict = {
     quote: 'Ik wilde altijd al iets doen met design en websites.',
     drives: 'Wat mij drijft',
     drivesItems: [
-      { lead: 'Overal dezelfde templates.', text: 'Websites, affiches en flyers lijken allemaal op elkaar. Ik wil het omgekeerde.' },
-      { lead: 'AI als collega.', text: 'Claude denkt mee, kijkt mijn code na en versnelt het saaie werk. De keuzes in design en code blijven van mij, dus het blijft met een menselijke toets.' },
-      { lead: 'Eerst functioneel.', text: '"Design moet functioneel zijn, niet alleen mooi." Een site moet werken voor wie hem gebruikt.' },
+      { lead: 'Overal dezelfde templates', text: 'Websites, affiches en flyers lijken allemaal op elkaar. Ik wil het omgekeerde.' },
+      { lead: 'AI als collega', text: 'Claude denkt mee, kijkt mijn code na en versnelt het saaie werk. De keuzes in design en code blijven van mij, dus het blijft met een menselijke toets.' },
+      { lead: 'Eerst functioneel', text: '"Design moet functioneel zijn, niet alleen mooi." Een site moet werken voor wie hem gebruikt.' },
     ],
     beyond: 'Naast het werk',
     beyondItems: [
@@ -66,12 +78,12 @@ export const nl: Dict = {
       { name: 'Vaardigheden', items: ['Wireframing', 'UX', 'UI', 'Responsive design', 'Webdesign'] },
       { name: 'Tech', items: ['Figma', 'Penpot', 'Ollama', 'After Effects', 'Photoshop', 'Affinity', 'Docker', 'Portainer', 'Tailscale', 'Bun'] },
     ],
-    note: '* Elke tekst hier is bewust kort. Ik heb zelf ADHD, dus ik kom meteen to the point.',
+    note: '* Elke tekst hier is bewust kort.\nIk heb zelf ADHD, dus ik kom meteen to the point.',
   },
   route: {
     titleA: 'Mijn weg hierheen?',
     titleB: 'Allesbehalve recht.',
-    intro: 'Scroll gewoon verder, de route schuift mee. Beweeg over of tik op een bolletje voor meer.',
+    intro: 'Scroll verder, de route schuift mee. Elk rood plusje vertelt meer.',
     more: 'Meer over',
     stops: [
       { when: '29 nov 1999', title: 'Hello world', text: 'Geboren.', more: 'Het begin van een niet zo rechte lijn.' },
@@ -101,6 +113,12 @@ export const nl: Dict = {
     kindLabel: 'Type',
     roleLabel: 'Rol',
     role: 'Design en front-end',
+    versions: {
+      title: 'Eerdere versies',
+      intro: 'Dit portfolio is vijf keer opnieuw ontworpen. Wat je nu ziet is versie 5.',
+      names: ['Bento', 'Rams × Mondriaan', 'Hybride', 'Toegangspas'],
+      open: 'Open screenshot van versie',
+    },
     projects: {
       tjoepbiljart: {
         kind: 'Browsergame',
@@ -149,7 +167,16 @@ export const nl: Dict = {
     project: 'Een project',
     whatItIs: 'Wat het is:',
   },
-  footer: { label: 'Juridisch', rights: 'Alle rechten voorbehouden.', top: 'Terug naar boven' },
+  footer: {
+    label: 'Juridisch',
+    rights: 'Alle rechten voorbehouden.',
+    top: 'Terug naar boven',
+    site: 'Op deze site',
+    path: 'Mijn pad',
+    elsewhere: 'Elders',
+    role: 'Design engineer en front-end developer uit België.',
+    credit: 'Houtsnede: Der Buchdrucker, Jost Amman, 1568 (publiek domein)',
+  },
   legal: {
     privacy: 'Privacybeleid',
     cookies: 'Cookiebeleid',

@@ -13,3 +13,9 @@ Thumbs.db
 # Environment files
 .env
 .env.*
+
+# Inspiratiebeelden (niet publiek)
+Inspo/
+
+# Chief of Staff-ledger (lokaal)
+.chief/

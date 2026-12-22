@@ -1,10 +1,13 @@
 ---
-// Hero: een stuk muur (100vh). Het A0-affiche met je naam loopt onderaan van het scherm af; ernaast hangt
-// je pas aan een lanyard. Achter het affiche: een oude, gescheurde laag (1999).
-// De rode sticker is het enige accent. De kopregel bovenaan is de "lijst" van de pagina (vier hoeken).
-import Badge from './Badge.astro';
+// Hero: een muur van precies één scherm, van rand tot rand volgeplakt. Geen balken: de navigatie zijn
+// "snipes" (smalle strookjes die wildplakkers over affiches plakken), net als de strook onderaan.
+// Gulden snede: links 38,2 % het staande naamaffiche, rechts 61,8 % de flyer ("Hier kan jouw project
+// hangen") met scheurstrookjes, zodat je vanuit de header al contact kan opnemen. Daaronder elk project
+// als eigen affiche in Swiss style. Klik op een affiche en je gaat naar het project.
+import Icon from './Icon.astro';
 import Mark from './Mark.astro';
 import Toggles from './Toggles.astro';
+import { projects } from '../data/media';
 import { t, type Lang } from '../i18n';
 
 interface Props {
@@ -14,54 +17,150 @@ interface Props {
 const { lang } = Astro.props;
 const d = t(lang);
 const h = d.hero;
+const w = d.work;
+
+const email = 'darkoboesmans@gmail.com';
+const mailto = `mailto:${email}?subject=${encodeURIComponent(h.mailSubject)}&body=${encodeURIComponent(h.mailBody)}`;
+const newTab = ` (${h.newTab})`;
+const strips = [
+  { icon: 'mail', label: 'Mail', value: h.availCta, href: mailto, external: false },
+  { icon: 'linkedin', label: 'LinkedIn', value: 'in/darkoboesmans', href: 'https://www.linkedin.com/in/darkoboesmans', external: true },
+  { icon: 'github', label: 'GitHub', value: 'DarkoBoesmans', href: 'https://github.com/DarkoBoesmans', external: true },
+  { icon: 'arrow-down', label: d.nav.contact, value: h.contactMe, href: '#contact', external: false },
+] as const;
+
+// Per project: de titel in regels zoals op een affiche, en de lengte van de langste regel (voor de lettergrootte).
+const posters = projects.map((p) => {
+  const copy = w.projects[p.slug];
+  const lines = p.lines ?? copy.title.split(' ');
+  return {
+    ...p,
+    ...copy,
+    lines,
+    fit: Math.max(...lines.map((l) => l.length)),
+    href: p.url ?? '#work',
+    external: Boolean(p.url),
+  };
+});
 ---
 
 <section id="top" class="c-hero c-wall" data-dark data-hero>
-  <div class="c-hero__frame">
-    <a class="c-hero__brand" href={`/${lang}/#top`} aria-label="Darko Boesmans">
-      <Mark class="c-hero__mark" />
+  <!-- Navigatie: snipes over de muur -->
+  <div class="c-hero__snipes">
+    <a class="c-snipe c-snipe--mark" href={`/${lang}/#top`} aria-label="Darko Boesmans">
+      <Mark />
     </a>
-    <div class="c-hero__links">
-      <a href="#work">{d.nav.work}</a>
-      <a href="#about">{d.nav.about}</a>
-      <a href="#contact">{d.nav.contact}</a>
-    </div>
+    <nav class="c-hero__links" aria-label={d.nav.label}>
+      <a class="c-snipe" href="#work" style="--tilt: -1.5deg">{d.nav.work}</a>
+      <a class="c-snipe" href="#about" style="--tilt: 1deg">{d.nav.about}</a>
+      <a class="c-snipe" href="#contact" style="--tilt: -0.6deg">{d.nav.contact}</a>
+    </nav>
     <Toggles lang={lang} variant="hero" />
   </div>
 
-  <div class="c-hero__wall">
-    <div class="c-poster c-poster--a1 c-poster--gold c-poster--torn c-hero__old" style="--tilt: -3deg" aria-hidden="true" data-paste>
-      <p class="c-hero__old-title">{h.oldTitle}</p>
-      <p class="c-hero__old-date">{h.oldDate}</p>
-    </div>
-
-    <article class="c-poster c-poster--a0 c-hero__poster" style="--tilt: 0.8deg" data-paste>
-      <p class="c-hero__print"><span>{h.print}</span><span>{h.edition}</span></p>
-      <h1 class="c-hero__name">
-        <span class="c-hero__first">Darko</span>
-        <span class="c-hero__last u-outline">Boesmans</span>
-      </h1>
-      <div class="c-hero__body">
-        <div class="c-hero__info">
-          <p class="c-hero__role">{h.title}</p>
-          <div class="c-hero__actions">
-            <a class="c-button c-button--brush" href="#work">{h.seeWork} <span class="c-button__icon" aria-hidden="true">↓</span></a>
-            <a class="c-hero__contact" href="#contact">{h.contactMe}</a>
-          </div>
-        </div>
-        <div class="c-hero__photo" aria-hidden="true">
-          <img src="/images/profile.webp" alt="" width="960" height="900" fetchpriority="high" decoding="async" />
-        </div>
-      </div>
-      <span class="c-poster__tape" style="top: -12px; left: 8%" aria-hidden="true"></span>
-      <span class="c-poster__tape" style="top: -10px; right: 6%; --tape-tilt: 7deg" aria-hidden="true"></span>
-    </article>
-
-    <div class="c-hero__pass">
-      <Badge lang={lang} />
-    </div>
-
+  <!-- Oude lagen: gescheurd, half overplakt. Puur decor. -->
+  <div class="c-poster c-poster--gold c-hero__old c-hero__old--a" aria-hidden="true">
+    <p class="c-hero__old-title">{h.oldTitle}</p>
+    <p class="c-hero__old-date">{h.oldDate}</p>
+  </div>
+  <div class="c-poster c-hero__old c-hero__old--b" aria-hidden="true">
+    <p class="c-hero__old-title">{h.oldTitle}</p>
   </div>
 
-  <p class="c-roundel c-hero__sticker">{h.avail}</p>
+  <article class="c-poster c-hero__poster" style="--tilt: -0.6deg" data-paste>
+    <p class="c-hero__print"><span>{h.edition}</span></p>
+    <h1 class="c-hero__name">
+      <span class="c-hero__first">Darko</span>
+      <span class="c-hero__last">Boesmans</span>
+    </h1>
+    <div class="c-hero__info">
+      <p class="c-hero__role">{h.title}</p>
+      <a class="c-button c-button--brush" href="#work">{h.seeWork} <span class="c-button__icon" aria-hidden="true">↓</span></a>
+    </div>
+    <div class="c-hero__photo" aria-hidden="true">
+      <img src="/images/profile.webp" alt="" width="720" height="675" fetchpriority="high" decoding="async" />
+    </div>
+    <span class="c-poster__tape" style="top: -12px; left: 6%" aria-hidden="true"></span>
+    <span class="c-poster__tape" style="top: -10px; right: 5%; --tape-tilt: 7deg" aria-hidden="true"></span>
+  </article>
+
+  <!-- Flyer: de grote kant van de gulden snede. Kantelt licht mee met de muis (scripts/board.ts). -->
+  <aside class="c-hero__board" aria-labelledby="board-title" data-board>
+    <div class="c-poster c-flyer" data-paste>
+      <a class="c-roundel c-roundel--button c-flyer__avail" href={mailto}>
+        <span>{h.avail}</span>
+        <span class="c-roundel__cta">{h.availCta} ↗</span>
+      </a>
+      <h2 class="c-flyer__title" id="board-title">
+        {h.board.map((line) => <span>{line}</span>)}
+      </h2>
+      <dl class="c-flyer__facts">
+        <div><dt>Mail</dt><dd><a href={mailto}>{email}</a></dd></div>
+        <div><dt>{w.roleLabel}</dt><dd>{h.title}</dd></div>
+        <div><dt>{h.where}</dt><dd>{h.country}</dd></div>
+      </dl>
+      <ul class="c-flyer__strips" role="list" aria-label={h.tear}>
+        {
+          strips.map((s, i) => (
+            <li style={`--i: ${i}`}>
+              <a
+                class="c-flyer__strip"
+                href={s.href}
+                target={s.external ? '_blank' : undefined}
+                rel={s.external ? 'noopener noreferrer' : undefined}
+              >
+                <Icon name={s.icon} size={20} />
+                <span class="c-flyer__strip-label">{s.label}</span>
+                <span class="c-flyer__strip-value">{s.value}</span>
+                {(s.icon === 'mail' || s.external) && (
+                  <span class="u-visually-hidden">{s.icon === 'mail' ? `: ${email}` : ''}{s.external ? newTab : ''}</span>
+                )}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <span class="c-poster__tape" style="top: -12px; left: 46%; --tape-tilt: 3deg" aria-hidden="true"></span>
+    </div>
+  </aside>
+
+  <ul class="c-hero__projects" role="list">
+    {
+      posters.map((p, i) => (
+        <li class={`c-hero__slot c-hero__slot--${p.slug}`} style={`--n: ${i}`}>
+          <a
+            class={`c-poster c-poster--project c-poster--${p.slug}`}
+            href={p.href}
+            target={p.external ? '_blank' : undefined}
+            rel={p.external ? 'noopener noreferrer' : undefined}
+            style={`--fit: ${p.fit}`}
+            data-paste
+          >
+            <span class="u-visually-hidden">{w.visit} {p.title}{p.external ? newTab : ''}:</span>
+            <span class="c-poster__shape" aria-hidden="true" />
+            {/* Letterlijk uitgeschreven: Astro maakt van alt="" anders een kale alt, die sommige checkers als ontbrekend lezen. */}
+            <Fragment set:html={`<img class="c-poster__photo" src="${p.photo}" alt="" width="900" height="600" decoding="async" fetchpriority="low">`} />
+            <span class="c-poster__kind">{p.kind}</span>
+            <span class="c-poster__title" aria-hidden="true">
+              {p.lines.map((line) => <span>{line}</span>)}
+            </span>
+            <span class="c-poster__desc">{p.desc}</span>
+            <span class="c-poster__meta">
+              {p.tags.slice(0, 3).map((tag) => <span>{tag}</span>)}
+            </span>
+            <span class="c-poster__go" aria-hidden="true">{p.external ? '↗' : '↓'}</span>
+            <span class="c-poster__peel" aria-hidden="true" />
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+
+  <!-- Snipe onderaan: over de affiches geplakt, de bewuste onderrand van de muur -->
+  <a class="c-snipe c-snipe--wide c-hero__scroll" href="#work" style="--tilt: -1deg">
+    <span>Scroll</span>
+    <span class="c-snipe__solid" aria-hidden="true">↓</span>
+    <span aria-hidden="true">Darko Boesmans</span>
+    <span class="c-snipe__solid" aria-hidden="true">{h.edition}</span>
+  </a>
 </section>

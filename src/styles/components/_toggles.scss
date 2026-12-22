@@ -1,15 +1,25 @@
-// Toggles: EN/NL switch and theme button. Square, framed, like hardware switches.
+// Toggles: de taalkeuze (EN/NL) als een kleine snipe (geplakte strookjes papier).
+// Zelfde look in de hero en in het menu na het scrollen.
 @use '../settings/tokens' as *;
 @use '../tools/mixins' as *;
 
 .c-toggles {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+
+  &__group {
+    @include paper;
+
+    border: 0;
+    box-shadow: 0 6px 12px -6px rgb(0 0 0 / 0.6);
+    clip-path: polygon(0 4%, 4% 0, 96% 3%, 100% 0, 99% 50%, 100% 100%, 3% 97%, 0 100%, 1% 50%);
+  }
 
   &__group {
     display: flex;
-    border: 2px solid var(--ink);
+    padding: 3px;
+    rotate: 1.5deg;
   }
 
   &__lang {
@@ -18,21 +28,23 @@
     min-width: 40px;
     height: 40px;
     padding-inline: 8px;
+    font-family: var(--font-display);
     font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
+    font-weight: 900;
+    font-stretch: 125%;
     text-decoration: none;
     transition:
       background-color $switch $ease,
       color $switch $ease;
 
     &:hover {
-      background: var(--hairline);
+      background: var(--red);
+      color: var(--poster);
     }
 
     &.is-active {
-      background: var(--ink);
-      color: var(--paper);
+      background: var(--poster-ink);
+      color: var(--poster);
     }
 
     &:focus-visible {
@@ -40,42 +52,18 @@
     }
   }
 
-  &__theme {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border: 2px solid var(--ink);
-    background: transparent;
-    transition:
-      background-color $switch $ease,
-      color $switch $ease;
-
-    &:hover {
-      background: var(--work);
-      color: var(--black);
-    }
-  }
-
-  // On the dark stage, top-right. Swaps the role colours locally so the same rules read on dark.
-
-  // No room on a phone: the nav keeps only the language switch (the theme switch is on the ID card).
-  &--nav &__theme {
+  // Telefoon: in het menu alleen de andere taal, als één knopje (de huidige taal zie je al aan de tekst).
+  &--nav {
     @include below($bp-sm) {
-      display: none;
+      .c-toggles__lang.is-active {
+        display: none;
+      }
+
+      .c-toggles__lang {
+        min-width: 36px;
+        height: 36px;
+        padding-inline: 6px;
+      }
     }
-  }
-
-  &__icon {
-    display: flex;
-  }
-
-  &__icon--sun,
-  [data-theme='dark'] &__icon--moon {
-    display: none;
-  }
-
-  [data-theme='dark'] &__icon--sun {
-    display: flex;
   }
 }

@@ -1,9 +1,13 @@
 ---
-// HTML shell for every page: meta tags, fonts, global styles, theme bootstrap and the shared scripts.
+// HTML shell for every page: meta tags, fonts, global styles, loader-vlag and the shared scripts.
 import '@fontsource-variable/archivo/standard.css';
 import '@fontsource-variable/jetbrains-mono';
 import '../styles/main.scss';
+// Alleen de Latijnse fonts vooraf laden: die heeft de hero meteen nodig (andere schriften laden pas als ze nodig zijn).
+import archivoLatin from '@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2?url';
+import monoLatin from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
 import Loader from '../components/Loader.astro';
+import Pin from '../components/Pin.astro';
 import { t, type Lang } from '../i18n';
 
 interface Props {
@@ -28,6 +32,10 @@ const image = new URL(`/images/og-${lang}.jpg`, site).href;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" href={archivoLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={monoLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/images/textures/grain.webp" as="image" type="image/webp" />
+    <link rel="preload" href="/images/textures/wrinkles.webp" as="image" type="image/webp" />
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
@@ -96,23 +104,16 @@ const image = new URL(`/images/og-${lang}.jpg`, site).href;
           document.documentElement.classList.add('is-loading');
         }
       } catch (e) {}
-      (function () {
-        var theme;
-        try { theme = localStorage.getItem('db-theme'); } catch (e) {}
-        if (theme !== 'light' && theme !== 'dark') {
-          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        }
-        document.documentElement.dataset.theme = theme;
-      })();
     </script>
   </head>
   <body>
+    <div class="c-backdrop" aria-hidden="true" data-backdrop></div>
     <a class="c-skip" href="#main">{d.skip}</a>
     <Loader lang={lang} />
     <div class="c-progress" aria-hidden="true"></div>
     <div class="c-cursor" aria-hidden="true">
-      <span class="c-cursor__ring"></span>
-      <span class="c-cursor__dot"></span>
+      <span class="c-cursor__tag"></span>
+      <span class="c-cursor__dot"><Pin /></span>
     </div>
     <slot />
     <script>

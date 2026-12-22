@@ -9,6 +9,7 @@ export function initRoute(reduceMotion: boolean): void {
   const track = section?.querySelector<HTMLElement>('[data-route-track]');
   const path = section?.querySelector<SVGPathElement>('[data-route-path]');
   const lane = section?.querySelector<HTMLElement>('[data-route-lane]');
+  const laneText = lane?.querySelector<HTMLElement>('[data-route-lane-text]');
   if (!section || !track) return;
 
   section.querySelectorAll<HTMLButtonElement>('[data-route-dot]').forEach((dot) =>
@@ -44,12 +45,13 @@ export function initRoute(reduceMotion: boolean): void {
     track.style.translate = `${shift.toFixed(1)}px 0`;
     if (path) path.style.strokeDashoffset = String(1 - progress);
 
-    // Chiro lane: once its start scrolls off the left edge, its label follows along inside it.
-    if (lane?.parentElement) {
-      const box = lane.parentElement;
-      const behind = -(box.offsetLeft + shift) + 40;
-      const room = box.clientWidth - lane.offsetWidth;
-      lane.style.translate = `${Math.max(0, Math.min(room, behind)).toFixed(1)}px 0`;
+    // Chiro-strook: de jaartallen staan vast op begin (2017) en einde (2026); de zin schuift binnen de
+    // strook mee zodra het begin links uit beeld gaat, zodat je hem altijd kan lezen.
+    if (lane && laneText?.firstElementChild) {
+      const inner = laneText.firstElementChild as HTMLElement;
+      const start = lane.offsetLeft + laneText.offsetLeft + shift; // linkerrand van de zin op het scherm
+      const room = Math.max(0, laneText.clientWidth - inner.offsetWidth);
+      inner.style.translate = `${Math.max(0, Math.min(room, 40 - start)).toFixed(1)}px 0`;
     }
   };
 

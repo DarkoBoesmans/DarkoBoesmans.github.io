@@ -1,0 +1,69 @@
+// Kruising: twee brede snipes schuin over de naad tussen twee secties (components/Crossing.astro).
+// Strook a: inkt met papieren letters. Strook b: papier met inkt. Om en om vol en uitgespaard.
+@use '../settings/tokens' as *;
+@use '../tools/mixins' as *;
+
+.c-crossing {
+  position: relative;
+  z-index: 6;
+  height: clamp(120px, 14vw, 220px);
+  margin-block: clamp(-110px, -7vw, -60px);
+  // Alleen opzij afknippen: boven en onder mag een schuine strook vrij uitsteken, anders vallen letters weg.
+  overflow-x: clip;
+  pointer-events: none;
+
+  &__strip {
+    position: absolute;
+    // Ruim links beginnen: het opzij schuiven mag nooit het begin van de strook tonen.
+    left: -640px;
+    display: flex;
+    gap: 0.45em;
+    width: max-content;
+    padding: 0.24em 0.45em 0.16em;
+    white-space: nowrap;
+    // Draaien vanaf de linkerrand: de strook is heel breed, rond het midden draaien duwt het zichtbare stuk uit beeld.
+    transform-origin: 0 50%;
+    box-shadow: 0 18px 24px -16px rgb(0 0 0 / 0.8);
+
+    @include display(clamp(30px, 4.6vw, 80px));
+
+    span:nth-child(even) {
+      color: transparent;
+      // Niet currentcolor: die is hier zelf transparant.
+      -webkit-text-stroke: max(1.5px, 0.025em) var(--stroke);
+    }
+
+    // Scheidingsteken: een rode schuine streep, het enige accent in de strook.
+    span + span::before {
+      content: '/';
+      margin-right: 0.45em;
+      color: var(--red);
+      -webkit-text-stroke: 0;
+    }
+
+    &--a {
+      top: 18%;
+      background: var(--poster-ink) var(--tex-grain) 0 0 / 200px 200px;
+      --stroke: var(--poster);
+
+      color: var(--poster);
+      clip-path: polygon(0 3%, 100% 0, 100% 97%, 0 100%);
+      rotate: -2deg;
+    }
+
+    &--b {
+      top: 48%;
+      background-color: var(--poster);
+      background-image: var(--tex-wrinkles), var(--tex-grain);
+      background-size:
+        720px 720px,
+        200px 200px;
+      --stroke: var(--poster-ink);
+
+      color: var(--poster-ink);
+      font-size: clamp(22px, 2.8vw, 48px);
+      clip-path: polygon(0 0, 100% 3%, 100% 100%, 0 97%);
+      rotate: 1.5deg;
+    }
+  }
+}

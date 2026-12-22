@@ -1,0 +1,39 @@
+// Overgang tussen pagina's (home, juridisch, andere taal): het nieuwe vel wordt van boven naar beneden
+// over het oude geplakt, met één veeg, zoals de affiches op de muur. Native view transitions tussen
+// documenten: geen JavaScript; browsers zonder ondersteuning wisselen gewoon direct.
+@use '../settings/tokens' as *;
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root) {
+    animation: c-pageswap-out 320ms ease-out both;
+  }
+
+  ::view-transition-new(root) {
+    animation: c-pageswap-in 460ms $ease both;
+  }
+}
+
+@keyframes c-pageswap-out {
+  to {
+    filter: brightness(0.55);
+    scale: 0.985;
+  }
+}
+
+@keyframes c-pageswap-in {
+  from {
+    clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
+    rotate: -0.6deg;
+    translate: 0 -12px;
+  }
+
+  to {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    rotate: 0deg;
+    translate: 0 0;
+  }
+}

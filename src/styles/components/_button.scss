@@ -1,33 +1,41 @@
-// Button: rectangular, 2px frame, ≥44px. Hover switches the fill; the arrow steps forward.
+// Knop: een snipe (strookje papier met gescheurde uiteinden). Hover wordt rood, de pijl stapt vooruit.
 @use '../settings/tokens' as *;
+@use '../tools/mixins' as *;
 
 .c-button {
+  @include paper;
+  @include display(15px);
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
   min-height: 48px;
-  padding: 10px 20px;
-  border: 2px solid currentcolor;
-  background: transparent;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.2;
+  padding: 12px 22px 10px;
+  border: 0;
+  clip-path: polygon(0 6%, 3% 0, 97% 4%, 100% 0, 99% 50%, 100% 100%, 2% 95%, 0 100%, 1% 50%);
+  line-height: 1.1;
   text-decoration: none;
   transition:
     background-color $switch $ease,
-    border-color $switch $ease,
     color $switch $ease,
     transform 100ms $ease;
 
   &:hover {
-    border-color: var(--ink);
-    background: var(--ink);
-    color: var(--paper);
+    background-color: var(--red);
+    color: var(--poster);
   }
 
   &:active {
     transform: scale(0.98);
+  }
+
+  // clip-path knipt een outline weg: focus = de rode hover-vulling plus een binnenrand die wel blijft staan.
+  &:focus-visible {
+    outline: none;
+    background-color: var(--red);
+    color: var(--poster);
+    box-shadow: inset 0 0 0 3px var(--poster-ink);
   }
 
   &__icon {
@@ -41,32 +49,8 @@
 
   &--small {
     min-height: 44px;
-    padding: 8px 16px;
-    font-size: 15px;
-  }
-
-  // Filled: the main action. Hover turns it red, the contact colour.
-  &--ink {
-    border-color: var(--ink);
-    background: var(--ink);
-    color: var(--paper);
-
-    &:hover {
-      border-color: var(--contact);
-      background: var(--contact);
-      color: var(--white);
-    }
-  }
-
-  // On a red plane.
-  &--on-contact {
-    color: var(--white);
-
-    &:hover {
-      border-color: var(--white);
-      background: var(--white);
-      color: var(--contact);
-    }
+    padding: 10px 16px 8px;
+    font-size: 14px;
   }
 }
 
@@ -75,7 +59,6 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  border-color: var(--poster-ink);
   background: var(--poster-ink);
   color: var(--poster);
 
@@ -90,7 +73,6 @@
   }
 
   &:hover {
-    border-color: var(--poster-ink);
     background: var(--poster-ink);
     color: var(--poster-ink);
 

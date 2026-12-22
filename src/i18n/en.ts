@@ -6,10 +6,18 @@ export const en = {
     description: 'Darko Boesmans, design engineer and front-end developer from Belgium. Websites that are fast, accessible and move just right. Available now.',
     imageAlt: 'Access pass of Darko Boesmans, design engineer and front-end developer, with the words Immediately available',
   },
+  // Decoration: words on the crossing strips between sections and on the old posters behind them.
+  wall: {
+    toAbout: { a: ['About me', 'Design engineer', 'Front-end', 'Belgium'], b: ['Accessible', 'Fast', 'Responsive', 'Tested'] },
+    toRoute: { a: ['My path', '1999', 'Till now', 'Anything but straight'], b: ['IT', 'Devine', 'WDD', 'Expertum'] },
+    toWork: { a: ['Work', 'Five projects', 'Game', 'Lookbook', 'Chiro'], b: ['TypeScript', 'JavaScript', 'SCSS', 'PHP'] },
+    toContact: { a: ['Contact', 'Available now', 'Mail me'], b: ['Website', 'Web app', 'Design', 'Something else'] },
+    scraps: { edition: 'Edition' },
+  },
   skip: 'Skip to content',
   nav: { label: 'Main', about: 'About', work: 'Work', contact: 'Contact' },
-  toggles: { lang: 'Language', theme: 'Dark theme' },
-  loader: { label: 'Printing your access pass', granted: 'Access granted' },
+  toggles: { lang: 'Language' },
+  loader: { label: 'Pasting your poster', lines: ['Hold on,', 'pasting'], granted: 'Posted' },
   hero: {
     alt: 'Portrait of Darko Boesmans',
     pass: 'All access',
@@ -21,6 +29,10 @@ export const en = {
     fair: 'Design fair 2026',
     legend: { work: 'Work', about: 'About me', contact: 'Contact', info: 'Info' },
     avail: 'Immediately available',
+    availCta: 'Mail me',
+    board: ['Your project', 'could hang', 'here.'],
+    tear: 'Tear off',
+    where: 'Where',
     front: 'Front-end',
     dev: 'Development',
     obs: 'Current obsessions',
@@ -46,9 +58,9 @@ export const en = {
     quote: 'I always wanted to do something with design and websites.',
     drives: 'What drives me',
     drivesItems: [
-      { lead: 'Same templates everywhere.', text: 'Websites, posters and flyers all look alike. I want the opposite.' },
-      { lead: 'AI as a colleague.', text: 'Claude thinks along, reviews my code and speeds up the boring parts. The design and code decisions stay mine, so it still has a human touch.' },
-      { lead: 'Functional first.', text: '"Design should be functional, not just beautiful." A site has to work for the people using it.' },
+      { lead: 'Same templates everywhere', text: 'Websites, posters and flyers all look alike. I want the opposite.' },
+      { lead: 'AI as a colleague', text: 'Claude thinks along, reviews my code and speeds up the boring parts. The design and code decisions stay mine, so it still has a human touch.' },
+      { lead: 'Functional first', text: '"Design should be functional, not just beautiful." A site has to work for the people using it.' },
     ],
     beyond: 'Outside work',
     beyondItems: [
@@ -64,12 +76,12 @@ export const en = {
       { name: 'Capabilities', items: ['Wireframing', 'UX', 'UI', 'Responsive design', 'Web design'] },
       { name: 'Tech', items: ['Figma', 'Penpot', 'Ollama', 'After Effects', 'Photoshop', 'Affinity', 'Docker', 'Portainer', 'Tailscale', 'Bun'] },
     ],
-    note: '* Every text here is short on purpose. I have ADHD myself, so I get to the point.',
+    note: '* Every text here is short on purpose.\nI have ADHD myself, so I get to the point.',
   },
   route: {
     titleA: 'My path here?',
     titleB: 'Far from straight.',
-    intro: 'Keep scrolling, the route moves along. Hover or tap a dot for more.',
+    intro: 'Keep scrolling, the route moves along. Each red plus tells you more.',
     more: 'More about',
     stops: [
       { when: '29 Nov 1999', title: 'Hello world', text: 'Born.', more: 'The start of a not-so-straight line.' },
@@ -99,6 +111,12 @@ export const en = {
     kindLabel: 'Type',
     roleLabel: 'Role',
     role: 'Design and front-end',
+    versions: {
+      title: 'Earlier versions',
+      intro: 'This portfolio has been redesigned five times. What you see now is version 5.',
+      names: ['Bento', 'Rams × Mondriaan', 'Hybrid', 'Access pass'],
+      open: 'Open screenshot of version',
+    },
     projects: {
       tjoepbiljart: {
         kind: 'Browser game',
@@ -147,7 +165,16 @@ export const en = {
     project: 'A project',
     whatItIs: 'What it is:',
   },
-  footer: { label: 'Legal', rights: 'All rights reserved.', top: 'Back to top' },
+  footer: {
+    label: 'Legal',
+    rights: 'All rights reserved.',
+    top: 'Back to top',
+    site: 'On this site',
+    path: 'My path',
+    elsewhere: 'Elsewhere',
+    role: 'Design engineer and front-end developer from Belgium.',
+    credit: 'Woodcut: Der Buchdrucker, Jost Amman, 1568 (public domain)',
+  },
   legal: {
     privacy: 'Privacy policy',
     cookies: 'Cookie policy',

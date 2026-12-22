@@ -1,53 +1,62 @@
-// Desktop-only pointer effects, from the first portfolio:
-// a custom cursor (dot + trailing ring), and on EVERY link and button a magnetic lean plus a glow
-// that follows the cursor (--glow-x/--glow-y, drawn in utilities/_utilities.scss).
-const MAGNET = 'a, button, .c-form__chip';
+// Eigen cursor (alleen met muis): een punaise (rode stip met papieren rand) en, boven een link,
+// een papieren sticker met een pijl die meesleept: ↗ weg van de site (nieuw tabblad, mail), ↑ of ↓ naar een
+// sectie hoger of lager op deze pagina, → naar een andere pagina. De klassen op <html> sturen de CSS (_cursor.scss).
+const arrow = (link: HTMLAnchorElement | HTMLButtonElement): string => {
+  if (!(link instanceof HTMLAnchorElement)) return '→';
+  const href = link.getAttribute('href') ?? '';
+  if (link.target === '_blank' || href.startsWith('mailto:')) return '↗';
+  const url = new URL(link.href, location.href);
+  if (url.hash && url.pathname === location.pathname) {
+    const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+    if (url.hash === '#top' || !target) return '↑';
+    return target.getBoundingClientRect().top < 0 ? '↑' : '↓';
+  }
+  return '→';
+};
 
 export function initPointer(reduceMotion: boolean): void {
   if (!matchMedia('(pointer: fine)').matches) return;
 
   const root = document.documentElement;
   const dot = document.querySelector<HTMLElement>('.c-cursor__dot');
-  const ring = document.querySelector<HTMLElement>('.c-cursor__ring');
-  if (!dot || !ring) return;
+  const tag = document.querySelector<HTMLElement>('.c-cursor__tag');
+  if (!dot || !tag) return;
 
   root.classList.add('has-cursor');
-  let mouseX = -100;
-  let mouseY = -100;
-  let ringX = -100;
-  let ringY = -100;
-  let magnet: HTMLElement | null = null;
+  let x = -100;
+  let y = -100;
+  let tagX = -100;
+  let tagY = -100;
+  let running = false;
+
+  // De sticker sleept mee; de lus stopt zodra hij stilstaat.
+  const follow = (): void => {
+    const ease = reduceMotion ? 1 : 0.22;
+    tagX += (x - tagX) * ease;
+    tagY += (y - tagY) * ease;
+    // translate (niet transform): dan verschuiven scale en rotate in de CSS de positie niet mee.
+    tag.style.translate = `${tagX.toFixed(1)}px ${tagY.toFixed(1)}px`;
+    running = Math.abs(x - tagX) + Math.abs(y - tagY) > 0.3;
+    if (running) requestAnimationFrame(follow);
+  };
 
   window.addEventListener(
     'pointermove',
     (event) => {
-      mouseX = event.clientX;
-      mouseY = event.clientY;
-      dot.style.transform = `translate(${mouseX}px, ${mouseY}px)`;
+      x = event.clientX;
+      y = event.clientY;
+      dot.style.translate = `${x}px ${y}px`;
+      root.classList.add('cursor-on');
 
       const target = event.target as Element;
-      root.classList.add('cursor-on');
-      root.classList.toggle('cursor-link', Boolean(target.closest('a, button, label')));
-      root.classList.toggle('cursor-text', Boolean(target.closest('input, textarea')));
-      root.classList.toggle('cursor-dark', Boolean(target.closest('[data-dark]')));
-      // Gold surfaces (the route, gold halls) would swallow the gold cursor: switch it to ink there.
-      root.classList.toggle('cursor-ink', Boolean(target.closest('[data-cursor="ink"]')));
-
-      const el = target.closest<HTMLElement>(MAGNET);
-      if (magnet && magnet !== el) magnet.style.translate = '';
-      magnet = el;
-      if (!el) return;
-
-      const rect = el.getBoundingClientRect();
-      const x = mouseX - rect.left;
-      const y = mouseY - rect.top;
-      el.style.setProperty('--glow-x', `${x}px`);
-      el.style.setProperty('--glow-y', `${y}px`);
-      if (reduceMotion) return;
-
-      // Small things lean further than big tiles, so a tile never jumps over its grid line.
-      const pull = rect.width > 240 ? 9 : 18;
-      el.style.translate = `${((x / rect.width - 0.5) * pull).toFixed(1)}px ${((y / rect.height - 0.5) * pull * 0.75).toFixed(1)}px`;
+      const link = target.closest<HTMLAnchorElement | HTMLButtonElement>('a, button');
+      root.classList.toggle('cursor-link', Boolean(link));
+      root.classList.toggle('cursor-text', Boolean(target.closest('input, textarea, select')));
+      if (link) tag.textContent = arrow(link);
+      if (!running) {
+        running = true;
+        requestAnimationFrame(follow);
+      }
     },
     { passive: true },
   );
@@ -55,13 +64,4 @@ export function initPointer(reduceMotion: boolean): void {
   document.addEventListener('mouseleave', () => root.classList.remove('cursor-on'));
   window.addEventListener('pointerdown', () => root.classList.add('cursor-down'));
   window.addEventListener('pointerup', () => root.classList.remove('cursor-down'));
-
-  const follow = (): void => {
-    const ease = reduceMotion ? 1 : 0.2;
-    ringX += (mouseX - ringX) * ease;
-    ringY += (mouseY - ringY) * ease;
-    ring.style.transform = `translate(${ringX.toFixed(1)}px, ${ringY.toFixed(1)}px)`;
-    requestAnimationFrame(follow);
-  };
-  follow();
 }

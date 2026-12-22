@@ -8,6 +8,7 @@ import Route from '../../components/Route.astro';
 import Work from '../../components/Work.astro';
 import Contact from '../../components/Contact.astro';
 import Footer from '../../components/Footer.astro';
+import Crossing from '../../components/Crossing.astro';
 import { t, type Lang } from '../../i18n';
 
 export function getStaticPaths() {
@@ -22,9 +23,13 @@ const d = t(lang);
   <Nav lang={lang} />
   <main id="main">
     <Hero lang={lang} />
+    <Crossing {...d.wall.toAbout} />
     <About lang={lang} />
+    <Crossing {...d.wall.toRoute} />
     <Route lang={lang} />
+    <Crossing {...d.wall.toWork} />
     <Work lang={lang} />
+    <Crossing {...d.wall.toContact} />
     <Contact lang={lang} />
   </main>
   <Footer lang={lang} />

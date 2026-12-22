@@ -1,6 +1,5 @@
 ---
-// Language (EN/NL) and light/dark theme switches, used on the ID card and in the nav.
-import Icon from './Icon.astro';
+// Taalkeuze (EN/NL), in de hero en in het menu. Er is geen thema-knop: de site is altijd donker.
 import { t, langs, type Lang } from '../i18n';
 
 interface Props {
@@ -31,8 +30,4 @@ const rest = Astro.url.pathname.startsWith('/404') ? '/' : Astro.url.pathname.re
       ))
     }
   </div>
-  <button class="c-toggles__theme" type="button" aria-label={d.toggles.theme} aria-pressed="false" data-theme-toggle>
-    <span class="c-toggles__icon c-toggles__icon--moon"><Icon name="moon" /></span>
-    <span class="c-toggles__icon c-toggles__icon--sun"><Icon name="sun" /></span>
-  </button>
 </div>

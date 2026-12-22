@@ -1,0 +1,178 @@
+// Flyer (contactaffiche in de hero): de brede kant van de gulden snede (61,8 %).
+// Zwart drukwerk met een rode beschikbaarheidsknop over de hoek en scheurstrookjes onderaan,
+// zoals een "kamer te huur"-briefje: elk strookje is een link. Kantelt licht mee met de muis (scripts/board.ts).
+@use '../settings/tokens' as *;
+@use '../tools/mixins' as *;
+
+.c-flyer {
+  --ink: var(--poster);
+  --bleed: 14%;
+  --fp: clamp(20px, 2.6vw, 44px); // binnenmarge
+
+  display: grid;
+  grid-template:
+    'title facts' 1fr
+    'strips strips' auto / 1.618fr 1fr;
+  gap: clamp(14px, 1.6vw, 26px) clamp(16px, 2.4vw, 40px);
+  height: 100%;
+  padding: var(--fp) var(--fp) 0;
+  background-color: var(--poster-ink);
+  color: var(--ink);
+
+  @include below($bp-md) {
+    padding-top: calc(var(--fp) + 48px); // ruimte voor de sticker over de hoek
+    grid-template:
+      'title' auto
+      'facts' auto
+      'strips' auto / 1fr;
+  }
+
+  &__avail {
+    --size: clamp(118px, 10.5vw, 168px);
+
+    position: absolute;
+    top: calc(var(--size) * -0.14);
+    right: calc(var(--size) * -0.2);
+    z-index: 5;
+    width: var(--size);
+    padding: 0.9em;
+    font-size: calc(var(--size) * 0.078);
+  }
+
+  // Titel: groot, onderaan in zijn vak, laatste regel rood.
+  &__title {
+    grid-area: title;
+    display: flex;
+    flex-direction: column;
+    align-self: end;
+
+    @include display(clamp(30px, 4.3vw, 76px));
+
+    line-height: 0.86;
+
+    span:nth-child(2) {
+      color: transparent;
+      -webkit-text-stroke: max(1.5px, 0.028em) var(--poster);
+    }
+
+    span:last-child {
+      color: inherit;
+    }
+  }
+
+  &__facts {
+    grid-area: facts;
+    display: grid;
+    align-self: end;
+    gap: 8px;
+    margin: 0;
+    padding-top: 12px;
+    border-top: 3px solid currentcolor;
+
+    div {
+      display: grid;
+      gap: 2px;
+    }
+
+    dt {
+      opacity: 0.65;
+
+      @include mono(12px);
+    }
+
+    dd {
+      margin: 0;
+      font-size: clamp(14px, 1.05vw, 17px);
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    a {
+      text-underline-offset: 3px;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  // Scheurstrookjes: perforatie bovenaan, liggend met icoon. Hover: het strookje trekt los.
+  &__strips {
+    grid-area: strips;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin: 0 calc(-1 * var(--fp));
+    padding: 0;
+    list-style: none;
+    border-top: 2px dashed rgb(239 236 228 / 0.5);
+
+    li + li {
+      border-left: 2px dashed rgb(239 236 228 / 0.35);
+    }
+
+    @include below($bp-md) {
+      grid-template-columns: 1fr 1fr;
+
+      li:nth-child(3) {
+        border-left: 0;
+      }
+
+      li:nth-child(n + 3) {
+        border-top: 2px dashed rgb(239 236 228 / 0.35);
+      }
+    }
+  }
+
+  &__strip {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-content: center;
+    gap: 2px 10px;
+    min-height: 76px;
+    padding: 14px clamp(12px, 1.4vw, 22px);
+    color: inherit;
+    text-decoration: none;
+    transform-origin: 50% 0;
+    transition:
+      rotate 240ms $ease,
+      translate 240ms $ease,
+      background-color $switch $ease,
+      color $switch $ease;
+
+    svg {
+      grid-row: span 2;
+      align-self: center;
+      width: 22px;
+      height: 22px;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background-color: var(--red);
+        rotate: calc(2deg - var(--i) * 1.3deg);
+        translate: 0 6px;
+      }
+    }
+
+    &:active {
+      translate: 0 10px;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--red);
+      outline-offset: -3px;
+    }
+  }
+
+  &__strip-label {
+    @include display(clamp(14px, 1.15vw, 18px));
+
+    line-height: 1;
+  }
+
+  &__strip-value {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    @include mono(clamp(11px, 0.85vw, 13px));
+  }
+}

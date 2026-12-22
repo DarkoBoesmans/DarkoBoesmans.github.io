@@ -1,6 +1,7 @@
-// Loader: a pass is printed top to bottom (--p, 0 to 1) while the page loads; a print head runs over it.
-// Then the stamp lands (.is-granted) and the screen lifts away (.is-loaded).
-// Only shown while <html> has .is-loading; a CSS failsafe hides it after 10 s if the script never runs (loader.ts gives up at 8 s).
+// Loader: een groot affiche wordt op de muur geplakt (--p, 0 tot 1) terwijl de pagina laadt.
+// Ruw drukwerk: enorme teller met verschoven rode drukgang, puntraster, korrel. Een lijmborstel loopt
+// over de rand van wat al geplakt is. Daarna slaat de stempel erop (.is-granted) en schuift de muur weg (.is-loaded).
+// Alleen zichtbaar met .is-loading op <html>; een CSS-failsafe verbergt hem na 10 s (loader.ts geeft op na 8 s).
 @use '../settings/tokens' as *;
 @use '../tools/mixins' as *;
 
@@ -9,170 +10,254 @@
   inset: 0;
   z-index: 90;
   display: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  background: var(--stage);
-  color: var(--white);
+  place-content: center;
+  place-items: center;
+  gap: clamp(20px, 4vw, 64px);
+  background-color: var(--wall);
+  background-image: var(--tex-wall);
+  background-size: 420px;
+  color: var(--poster-ink);
 
   .is-loading & {
-    display: flex;
+    display: grid;
     animation: c-loader-failsafe 0s 10s forwards;
+
+    @media (orientation: landscape) {
+      grid-auto-flow: column;
+    }
+  }
+
+  // Wacht op een taalkeuze: dan mag de failsafe hem niet wegnemen.
+  .is-choosing & {
+    animation: none;
   }
 
   .is-loaded & {
     clip-path: inset(0 0 100% 0);
-    transition: clip-path 750ms $ease;
+    transition: clip-path 520ms $ease;
   }
 
-  &__pass {
+  // Het vel: A-formaat, zo groot als het scherm toelaat.
+  &__sheet {
     position: relative;
-    width: 220px;
-    aspect-ratio: 0.64;
-    border-radius: 14px;
-    background: rgb(244 241 234 / 0.06);
-    outline: 2px dashed rgb(244 241 234 / 0.28);
-    outline-offset: 5px;
+    width: min(84vw, 56svh);
+    aspect-ratio: 1 / 1.414;
+    container-type: inline-size;
+    outline: 2px dashed rgb(239 236 228 / 0.22);
+    outline-offset: 10px;
+    rotate: -1.2deg;
   }
 
-  // Everything printed so far: revealed from the top down.
+  // Wat al geplakt is: van boven naar onder zichtbaar.
   &__print {
+    @include paper;
+
     position: absolute;
     inset: 0;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    padding: 6cqi;
     overflow: hidden;
-    border-radius: 14px;
-    background: var(--white);
-    color: var(--black);
+    box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.7);
     clip-path: inset(0 0 calc((1 - var(--p, 0)) * 100%) 0);
+
+    // Rood puntraster over het hele vel, zoals op het naamaffiche.
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle, var(--red) 32%, transparent 35%) 0 0 / 1.6cqi 1.6cqi;
+      opacity: 0.22;
+    }
+
+    > * {
+      position: relative;
+      z-index: 1;
+    }
   }
 
-  &__band {
+  &__head {
     display: flex;
     justify-content: space-between;
-    width: 100%;
-    padding: 12px 14px 8px;
-    background: var(--contact);
-    color: var(--white);
 
-    @include mono(10px);
-
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    @include mono(max(11px, 2.8cqi));
   }
 
+  &__lines {
+    display: flex;
+    flex-direction: column;
+    margin-top: 5cqi;
+
+    @include display(calc(88cqi / (var(--fit) * 1.04)));
+
+    line-height: 0.84;
+
+    span:last-child {
+      color: transparent;
+      -webkit-text-stroke: max(2px, 0.035em) var(--poster-ink);
+    }
+  }
+
+  // De teller: zo groot als het vel, met een rode drukgang die net niet gelijk ligt (en mee hapert).
+  &__count {
+    display: flex;
+    align-items: flex-start;
+    margin-top: auto;
+    margin-left: -0.05em;
+
+    @include display(40cqi);
+
+    font-stretch: 100%; // smallere cijfers, zodat "100" past en de teller toch zo groot mogelijk is
+    line-height: 0.8;
+    font-variant-numeric: tabular-nums;
+    text-shadow:
+      0.035em 0.02em 0 var(--red),
+      -0.01em -0.01em 0 rgb(0 0 0 / 0.25);
+  }
+
+  &__pct {
+    margin-top: 0.08em;
+    font-size: 0.32em;
+  }
+
+  // Rasterfoto rechtsonder, half achter de teller.
   &__photo {
-    width: 46%;
-    margin-top: 16px;
-    aspect-ratio: 1;
-    overflow: hidden;
-    border: 3px solid var(--black);
-    border-radius: 50%;
-    background: var(--about);
+    position: absolute !important;
+    right: 0;
+    bottom: 0;
+    z-index: 0 !important;
+    width: 46cqi;
+    height: 62cqi;
 
     img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: 50% 25%;
+      filter: grayscale(1) contrast(1.6) brightness(1.05);
+      mix-blend-mode: multiply;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle, var(--red) 36%, transparent 39%) 0 0 / 1.6cqi 1.6cqi;
+      mix-blend-mode: screen;
+      opacity: 0.85;
     }
   }
 
-  &__name {
-    margin-top: 12px;
-    font-size: 30px;
-    font-weight: 800;
-    font-stretch: 78%;
-    line-height: 0.88;
-    text-align: center;
+  &__label {
+    max-width: 50cqi;
+    margin-top: 3cqi;
+    padding-top: 2cqi;
+    border-top: 0.6cqi solid currentcolor;
+
+    @include mono(max(11px, 2.8cqi));
+
     text-transform: uppercase;
+    letter-spacing: 0.08em;
   }
 
-  &__role {
-    margin-top: 8px;
-    padding-inline: 12px;
-    text-align: center;
-
-    @include mono(9px);
-  }
-
-  &__bars {
-    width: 70%;
-    height: 22px;
-    margin-top: auto;
-    margin-bottom: 14px;
-    background: repeating-linear-gradient(90deg, var(--black) 0 2px, transparent 2px 4px, var(--black) 4px 7px, transparent 7px 9px);
-  }
-
-  // The print head: a gold line riding on the edge of what is printed.
-  &__head {
+  // Lijmborstel op de rand van het geplakte deel: een natte, gouden veeg.
+  &__brush {
     position: absolute;
-    right: -10px;
-    left: -10px;
+    left: -4%;
+    right: -4%;
     top: calc(var(--p, 0) * 100%);
-    height: 4px;
-    border-radius: 2px;
-    background: var(--work);
-    box-shadow: 0 0 12px var(--work);
-    translate: 0 -2px;
+    height: 3cqi;
+    translate: 0 -50%;
+    border-radius: 2cqi;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.5), var(--work) 40%, #8a5a1c);
+    box-shadow: 0 0 2.4cqi rgb(217 155 67 / 0.6);
 
-    .is-granted & {
+    // Klaar met plakken (ook als hij nog op een taalkeuze wacht): de lijmkwast verdwijnt.
+    .is-granted &,
+    .is-choosing & {
       opacity: 0;
-      transition: opacity 200ms linear;
+      transition: opacity 120ms linear;
     }
   }
 
+  // Stempel: slaat schuin op het vel.
   &__stamp {
     position: absolute;
-    top: 50%;
+    top: 44%;
     left: 50%;
-    padding: 8px 14px;
-    border: 3px solid var(--contact);
-    border-radius: 6px;
-    color: var(--contact);
-    background: rgb(244 241 234 / 0.9);
+    padding: 0.1em 0.35em;
+    border: 0.08em solid var(--red);
+    color: var(--red);
     opacity: 0;
     translate: -50% -50%;
-    rotate: -12deg;
-    scale: 1.8;
+    rotate: -14deg;
+    scale: 2.2;
     white-space: nowrap;
+    mix-blend-mode: multiply;
 
-    @include mono(16px);
-
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    @include display(16cqi);
 
     .is-granted & {
       opacity: 1;
       scale: 1;
       transition:
-        opacity 120ms linear,
-        scale 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
+        opacity 90ms linear,
+        scale 240ms cubic-bezier(0.3, 1.6, 0.5, 1);
     }
-  }
-
-  &__label {
-    @include mono(13px);
-
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-  }
-
-  &__count {
-    @include mono(48px);
-
-    font-weight: 700;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
   }
 }
 
 @keyframes c-loader-failsafe {
   to {
     visibility: hidden;
+  }
+}
+
+// Taalkeuze: twee strookjes naast het vel (onder het vel op een staand scherm).
+.c-loader__langs {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+
+  @media (orientation: portrait) {
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+.c-loader__ask {
+  width: 100%;
+  color: var(--poster);
+  opacity: 0.75;
+
+  @include mono(13px);
+
+  @media (orientation: portrait) {
+    text-align: center;
+  }
+
+  span + span::before {
+    content: '/ ';
+  }
+
+  // Wachten op een keuze: de vraag wordt duidelijker.
+  .is-choosing & {
+    opacity: 1;
+  }
+}
+
+.c-loader__lang {
+  font-size: clamp(22px, 2.6vw, 40px);
+
+  // De taal van deze pagina staat al klaar: rood omrand.
+  &.is-current {
+    box-shadow: inset 0 0 0 3px var(--red);
+  }
+
+  &.is-picked {
+    background-color: var(--red);
+    color: var(--poster);
   }
 }

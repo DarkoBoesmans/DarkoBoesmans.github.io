@@ -1,12 +1,15 @@
 // Plakken: zet .is-pasted op [data-paste]. De animatie zelf zit in CSS (_poster.scss).
+import { whenInView } from './inview';
 // Hero-affiches worden geplakt zodra de loader klaar is (html.is-loaded), de rest wanneer ze in beeld komen.
-const STAGGER = 140; // ms tussen twee affiches die samen binnenkomen
+const STAGGER = 55; // ms tussen twee affiches die samen binnenkomen: snel, één ploeg met een borstel
 
 export function initPaste(reduceMotion: boolean): void {
   const all = [...document.querySelectorAll<HTMLElement>('[data-paste]')];
   const paste = (el: HTMLElement, i: number): void => {
     el.style.transitionDelay = `${i * STAGGER}ms`;
     el.classList.add('is-pasted');
+    // Na het plakken weg met de vertraging, anders reageert ook de hover (omkrullen) pas later.
+    window.setTimeout(() => el.style.removeProperty('transition-delay'), i * STAGGER + 900);
   };
 
   if (reduceMotion || !('IntersectionObserver' in window)) {
@@ -29,16 +32,5 @@ export function initPaste(reduceMotion: boolean): void {
     watch.observe(root, { attributes: true, attributeFilter: ['class'] });
   }
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries
-        .filter((entry) => entry.isIntersecting)
-        .forEach((entry, i) => {
-          paste(entry.target as HTMLElement, i);
-          observer.unobserve(entry.target);
-        });
-    },
-    { rootMargin: '0px 0px -15% 0px' },
-  );
-  rest.forEach((el) => observer.observe(el));
+  whenInView(rest, paste);
 }

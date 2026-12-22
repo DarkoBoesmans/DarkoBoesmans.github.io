@@ -1,26 +1,66 @@
-// Featured Work: 16:9 covers on the left (1.618fr, golden ratio), sticky text panel on the right (1fr).
-// The panel follows the cover that has crossed the middle of the screen (scripts/work.ts).
+// Werk op de muur: affiches links (1.618fr, gulden snede), meelopend papieren affiche rechts (1fr).
+// Het paneel volgt het affiche dat het midden van het scherm voorbij is (scripts/work.ts).
+// Om en om plakt een affiche tot aan de rand van het scherm: bewust buiten de container.
 @use '../settings/tokens' as *;
 @use '../tools/mixins' as *;
 
 .c-work {
+  // Afstand van de container tot de rand van het scherm.
+  --out: calc(#{$page-pad} + max(0px, (100vw - 2 * #{$page-pad} - #{$max}) / 2));
+
+  overflow-x: clip;
+
+  // Opening: één woord, uitgespaard, van schermrand tot schermrand (scripts/fit.ts).
+  // De uitleg is er als strookje papier overheen geplakt; het eerste affiche hangt half over de letters.
   &__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 16px 48px;
-    margin-bottom: clamp(32px, 6vh, 64px);
+    position: relative;
+    margin: 0 calc(-1 * #{$page-pad}) 32px;
+    padding-inline: 1vw;
+
+    @include from($bp-md) {
+      margin-bottom: clamp(-120px, -7vw, -24px);
+    }
   }
 
-  &__title {
-    @include display(clamp(48px, 7vw, 120px));
+  &__word {
+    display: block;
+    width: max-content;
+    color: transparent;
+    -webkit-text-stroke: max(2px, 0.01em) var(--poster);
+    font-size: 30vw; // terugval zonder JS
+    white-space: nowrap;
+
+    @include display(30vw);
+
+    line-height: 0.8;
   }
 
   &__intro {
-    max-width: 36ch;
-    color: var(--muted);
-    font-size: clamp(17px, 1.25vw, 20px);
+    @include paper;
+
+    position: relative;
+    z-index: 2;
+    width: fit-content;
+    max-width: min(92vw, 44ch);
+    margin: -2vw 3vw 0 auto;
+    padding: 14px 22px;
+    font-size: clamp(16px, 1.2vw, 19px);
+    line-height: 1.4;
+    clip-path: polygon(0 5%, 2% 0, 98% 4%, 100% 0, 99% 50%, 100% 100%, 2% 96%, 0 100%, 1% 50%);
+    rotate: -1.4deg;
+
+    // Desktop: bovenaan rechts over de letters, ver weg van het meelopende paneel.
+    @include from($bp-md) {
+      position: absolute;
+      top: 1.5vw;
+      right: 5vw;
+      margin: 0;
+    }
+  }
+
+  &__layout {
+    position: relative;
+    z-index: 1;
   }
 
   &__layout {
@@ -45,33 +85,74 @@
     gap: 20px;
   }
 
-  // Until there is a screenshot: the project name set large on a gold plane.
+  // Het affiche: een papieren rand rond de screenshot, met plakband.
   &__cover {
-    justify-content: space-between;
-    overflow: hidden;
+    --bleed: 6%;
+
+    display: block;
     aspect-ratio: 16 / 9;
-    padding: 0;
-    container-type: inline-size;
+    padding: clamp(10px, 1.2vw, 18px);
+    color: var(--poster-ink);
 
     img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       object-position: top;
-      transition: scale 700ms $ease;
+
+      @include duotone;
     }
   }
 
-  // A cover with a live site: hover zooms the screenshot a touch and slides up a "Visit" tag.
+  // Hover op een project: de echte kleuren komen terug, zoals een affiche dat je van dichtbij bekijkt.
+  &__cover--link:hover img,
+  &__cover--link:focus-visible img,
+  &__version:hover img,
+  &__version:focus-visible img {
+    filter: none;
+  }
+
+  // Om en om tot aan de linkerrand van het scherm (desktop). Rechts staat het meelopende paneel.
+  @include from($bp-lg) {
+    &__shot:nth-child(odd) &__cover {
+      margin-left: calc(-1 * var(--out));
+      padding-left: var(--out);
+    }
+  }
+
+  // Geen screenshot: de duotoonfoto vol, met de titel groot en uitgespaard erover (zoals de hero-affiches).
+  &__cover--photo {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--poster-ink);
+
+    img {
+      object-position: center;
+    }
+
+    // Inkt onderaan, zodat de uitgespaarde titel ook op een drukke foto leesbaar blijft.
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 40% 0 0;
+      z-index: 1;
+      background: linear-gradient(to bottom, rgb(20 19 18 / 0), rgb(20 19 18 / 0.85) 70%);
+      pointer-events: none;
+    }
+  }
+
+  // Een affiche met een live site: hover tilt het vel recht en schuift een "Bekijk"-snipe binnen.
   &__cover--link {
     text-decoration: none;
+    transition: rotate 300ms $ease;
 
-    &:hover img {
-      scale: 1.04;
+    &:hover {
+      rotate: 0deg;
     }
 
     &:focus-visible {
-      outline-offset: -10px;
+      outline: 3px solid var(--red);
+      outline-offset: 4px;
     }
   }
 
@@ -79,21 +160,19 @@
     position: absolute;
     right: 16px;
     bottom: 16px;
+    z-index: 3;
     padding: 10px 16px;
-    border-radius: 999px;
-    background: var(--black);
-    color: var(--white);
+    background: var(--red-deep);
+    color: var(--poster);
+    clip-path: polygon(0 6%, 4% 0, 96% 4%, 100% 0, 98% 50%, 100% 100%, 3% 94%, 0 100%, 2% 50%);
     opacity: 0;
+    rotate: -3deg;
     translate: 0 12px;
     transition:
-      opacity 300ms $ease,
-      translate 300ms $ease;
+      opacity 220ms $ease,
+      translate 220ms $ease;
 
-    @include mono(13px);
-
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    @include display(16px);
   }
 
   &__cover--link:hover &__visit,
@@ -102,23 +181,112 @@
     translate: 0 0;
   }
 
-  &__type {
-    padding: clamp(18px, 2vw, 28px) clamp(18px, 2vw, 28px) 0;
-    font-family: var(--font-display);
-    font-size: 11cqi;
-    font-weight: 800;
-    font-stretch: 78%;
-    line-height: 0.88;
-    letter-spacing: -0.01em;
-    text-transform: uppercase;
+  // Zonder hover (telefoon) of met minder beweging: het label staat er gewoon.
+  @media (hover: none), (prefers-reduced-motion: reduce) {
+    &__visit {
+      opacity: 1;
+      translate: 0 0;
+    }
   }
 
-  &__note {
-    padding: clamp(18px, 2vw, 28px);
-    font-size: 15px;
+  &__type {
+    position: absolute;
+    right: 5%;
+    bottom: 6%;
+    left: 5%;
+    z-index: 2;
+    color: transparent;
+    -webkit-text-stroke: max(2px, 0.025em) var(--poster);
+
+    @include display(12cqi);
   }
 
   // Phones and tablets: text under each cover. From $bp-lg the sticky panel takes over.
+  // Eerdere versies (alleen bij dit portfolio): vier kleine screenshots als prentjes, schuin naast elkaar.
+  &__versions {
+    display: grid;
+    gap: 8px;
+  }
+
+  &__versions-title {
+    @include display(clamp(20px, 2vw, 28px));
+  }
+
+  &__versions-intro {
+    max-width: 52ch;
+    opacity: 0.8;
+  }
+
+  &__versions-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-top: 12px;
+
+    @include from($bp-md) {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    li {
+      rotate: var(--tilt);
+    }
+  }
+
+  &__version {
+    display: block;
+    padding: 6px 6px 0;
+    background: var(--poster);
+    color: var(--poster-ink);
+    text-decoration: none;
+    box-shadow: 0 10px 16px -10px rgb(0 0 0 / 0.7);
+    transition: translate 160ms $ease;
+
+    img {
+      display: block;
+      width: 100%;
+      height: auto; // niet de height: 100% van de grote affiches
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      object-position: top;
+    
+      @include duotone;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        translate: 0 -4px;
+      }
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--red);
+      outline-offset: 3px;
+    }
+  }
+
+  &__version-label {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 6px;
+    align-items: baseline;
+    padding: 6px 2px 8px;
+    font-size: 13px;
+    line-height: 1.3;
+
+    b {
+      color: var(--red);
+
+      @include display(13px);
+    }
+
+    time {
+      width: 100%;
+      opacity: 0.65;
+
+      @include mono(11px);
+    }
+  }
+
   &__caption {
     display: flex;
     flex-direction: column;
@@ -133,7 +301,7 @@
     font-size: clamp(29px, 7vw, 41px);
 
     &--large {
-      @include display(clamp(40px, 5vw, 88px));
+      @include display(clamp(26px, 2.4vw, 44px));
     }
   }
 
@@ -143,26 +311,17 @@
   }
 
   &__tags {
-    color: var(--muted);
+    opacity: 0.75;
     font-size: 15px;
   }
 
   // Panel details: position in the list, what it is and what I did, the stack as chips.
-  &__count {
-    color: var(--muted);
-
-    @include mono(14px);
-
-    font-weight: 700;
-    letter-spacing: 0.08em;
-  }
-
   &__meta {
     display: flex;
     flex-wrap: wrap;
     gap: 8px 32px;
     padding-block: 12px;
-    border-block: 2px solid var(--ink);
+    border-block: 3px solid currentcolor;
 
     div {
       display: flex;
@@ -170,13 +329,11 @@
       gap: 2px;
     }
 
+    // Gewone kleine letters, geen gespatieerde hoofdletters (die lezen als een sjabloon).
     dt {
-      color: var(--muted);
+      opacity: 0.7;
 
-      @include mono(12px);
-
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
+      @include mono(13px);
     }
 
     dd {
@@ -191,8 +348,7 @@
 
     li {
       padding: 5px 12px;
-      border: 2px solid var(--ink);
-      border-radius: 999px;
+      border: 4px double currentcolor; // als stempels, net als op de stempelkaart
 
       @include mono(13px);
 
@@ -215,8 +371,10 @@
     }
   }
 
+  // Het meelopende affiche.
   &__panels {
     display: grid;
+    padding: clamp(24px, 2.4vw, 40px);
   }
 
   // All panels share one grid cell; only the active one is visible.
@@ -249,33 +407,48 @@
   }
 
   // Index of all projects, one per line: five names never fit side by side.
+  // Index als snipes: het actieve project is rood.
   &__markers {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    align-items: flex-start;
+    gap: 8px;
   }
 
   &__marker {
-    min-height: 44px;
-    padding: 8px 0 8px 16px;
+    @include paper;
+    @include display(15px);
+
+    display: flex;
+    gap: 10px;
+    min-height: 40px;
+    padding: 10px 14px 8px;
     border: 0;
-    border-left: 3px solid var(--hairline);
-    background: none;
-    color: var(--muted);
-    font-size: 15px;
-    line-height: 1.25;
+    clip-path: polygon(0 6%, 2% 0, 98% 4%, 100% 0, 99% 50%, 100% 100%, 2% 94%, 0 100%, 1% 50%);
     text-align: left;
     transition:
+      background-color $switch $ease,
       color $switch $ease,
-      border-color $switch $ease;
+      rotate 280ms $ease,
+      translate 280ms $ease;
 
-    &:hover,
-    &.is-active {
-      color: var(--ink);
+    &:nth-child(odd) {
+      rotate: -0.6deg;
     }
 
     &.is-active {
-      border-left-color: var(--work);
+      background-color: var(--red);
+      color: var(--poster);
+    }
+
+    // Hover: het strookje trekt recht en schuift een stap naar rechts, zoals de navigatie.
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background-color: var(--red);
+        color: var(--poster);
+        rotate: 0deg;
+        translate: 6px 0;
+      }
     }
   }
 }

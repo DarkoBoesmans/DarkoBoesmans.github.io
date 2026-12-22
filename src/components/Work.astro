@@ -1,8 +1,9 @@
 ---
-// Featured Work: 16:9 covers scroll by on the left (wide, golden ratio); the sticky panel on the right shows
-// the project whose cover has crossed the middle of the screen (scripts/work.ts). A numbered index jumps to
-// any project. Covers with a live site are links. Phones get a caption under each cover instead of the panel.
+// Werk, op de muur: links (61,8 %) per project een groot affiche met de screenshot of de duotoonfoto, om en om
+// tot buiten de container geplakt; rechts (38,2 %) een papieren affiche dat meeloopt met het project in beeld
+// (scripts/work.ts), met daaronder een index als snipes. Telefoon: een bijschrift onder elk affiche.
 import { t, type Lang } from '../i18n';
+import Scrap from './Scrap.astro';
 import { projects } from '../data/media';
 
 interface Props {
@@ -15,54 +16,80 @@ const w = d.work;
 const items = projects.map((p) => ({ ...p, ...w.projects[p.slug] }));
 ---
 
-<section id="work" class="o-section c-work">
+<section id="work" class="o-section c-wall c-work" data-dark>
+  <Scrap tone="red" big="2026" small={t(lang).wall.scraps.edition} style="--x: 82%; --y: 52%; --w: 26%; --tilt: 3deg" />
+  <Scrap print="type-founder" small="Der Schriftgiesser · Jost Amman, 1568" style="--x: -7%; --y: 30%; --w: 19%; --tilt: -4deg" />
+  <header class="c-work__head">
+    <h2 class="c-work__title">
+      <span class="u-visually-hidden">{w.title.join(' ')}</span>
+      <span class="c-work__word" aria-hidden="true" data-fit>{w.title[1]}</span>
+    </h2>
+    <p class="c-work__intro">{w.intro}</p>
+  </header>
   <div class="o-container">
-    <div class="c-work__head">
-      <h2 class="c-work__title" data-reveal data-parallax="-0.06">{w.title[0]} <span class="u-outline">{w.title[1]}</span></h2>
-      <p class="c-work__intro" data-reveal>{w.intro}</p>
-    </div>
 
     <div class="c-work__layout">
       <ol class="c-work__shots">
         {
-          items.map((p) => (
-            <li class="c-work__shot">
-              <div class="c-board c-work__frame">
-                {p.url ? (
-                  <a class="c-plane c-plane--work c-work__cover c-work__cover--link" href={p.url} target="_blank" rel="noopener noreferrer" data-cursor="ink" aria-label={`${w.visit} ${p.title} (${d.hero.newTab})`}>
-                    {p.image ? <img src={p.image} alt="" loading="lazy" /> : <span class="c-work__type" aria-hidden="true">{p.title}</span>}
-                    <span class="c-work__visit" aria-hidden="true">{w.visit} ↗</span>
-                  </a>
-                ) : (
-                  <div class="c-plane c-plane--work c-work__cover" data-cursor="ink">
-                    {p.image ? (
-                      <img src={p.image} alt={`${p.title} | ${w.screenshot}`} loading="lazy" />
-                    ) : (
-                      <>
-                        <span class="c-work__type" aria-hidden="true">{p.title}</span>
-                        <span class="c-work__note">{w.empty}</span>
-                      </>
-                    )}
+          items.map((p, i) => {
+            const Cover = p.url ? 'a' : 'div';
+            return (
+              <li class="c-work__shot" style={`--tilt: ${i % 2 ? 0.8 : -1}deg`}>
+                <Cover
+                  class:list={['c-poster c-work__cover', { 'c-work__cover--link': p.url, 'c-work__cover--photo': !p.image }]}
+                  href={p.url}
+                  target={p.url ? '_blank' : undefined}
+                  rel={p.url ? 'noopener noreferrer' : undefined}
+                  data-paste
+                >
+                  <img src={p.image ?? p.photo} alt={`${p.title} | ${w.screenshot}`} width={p.image ? 1440 : 680} height={p.image ? 900 : 450} loading="lazy" decoding="async" />
+                  {!p.image && <span class="c-work__type" aria-hidden="true">{p.title}</span>}
+                  {p.url && (
+                    <span class="c-work__visit">
+                      {w.visit}<span class="u-visually-hidden"> {p.title} ({d.hero.newTab})</span> <span aria-hidden="true">↗</span>
+                    </span>
+                  )}
+                  <span class="c-poster__tape" style="top: -12px; left: 7%" aria-hidden="true" />
+                  <span class="c-poster__tape" style="top: -12px; right: 7%; --tape-tilt: 7deg" aria-hidden="true" />
+                </Cover>
+                {p.versions && (
+                  <div class="c-work__versions">
+                    <h4 class="c-work__versions-title">{w.versions.title}</h4>
+                    <p class="c-work__versions-intro">{w.versions.intro}</p>
+                    <ol class="c-work__versions-list">
+                      {p.versions.map((v, n) => (
+                        <li style={`--tilt: ${n % 2 ? 1.6 : -1.4}deg`}>
+                          <a class="c-work__version" href={v.image} target="_blank" rel="noopener">
+                            <img src={v.image} alt="" width="960" height="600" loading="lazy" decoding="async" />
+                            <span class="u-visually-hidden">{w.versions.open} </span>
+                            <span class="c-work__version-label">
+                              <b>v{n + 1}</b> {w.versions.names[n]}
+                              <time datetime={v.date}>{new Date(v.date).toLocaleDateString(lang === 'nl' ? 'nl-BE' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</time>
+                            </span>
+                            <span class="u-visually-hidden"> ({d.hero.newTab})</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ol>
                   </div>
                 )}
-              </div>
-              <div class="c-work__caption">
-                <h3 class="c-work__name">{p.title}</h3>
-                <p>{p.desc}</p>
-                <p class="c-work__tags">{w.built}: {p.tags.join(', ')}</p>
-                {p.url && <a class="c-button c-button--small" href={p.url} target="_blank" rel="noopener noreferrer">{w.visit} {p.title} ↗</a>}
-              </div>
-            </li>
-          ))
+                <div class="c-work__caption">
+                  <h3 class="c-work__name">{p.title}</h3>
+                  <p>{p.desc}</p>
+                  <p class="c-work__tags">{w.built}: {p.tags.join(', ')}</p>
+                  {p.url && <a class="c-button c-button--small" href={p.url} target="_blank" rel="noopener noreferrer">{w.visit} {p.title} ↗</a>}
+                </div>
+              </li>
+            );
+          })
         }
       </ol>
 
       <div class="c-work__aside">
-        <div class="c-work__panels">
+        <div class="c-poster c-work__panels" style="--tilt: 0.6deg">
           {
             items.map((p, i) => (
               <article class:list={['c-work__panel', { 'is-active': i === 0 }]} aria-hidden={i === 0 ? 'false' : 'true'}>
-                <p class="c-work__count" aria-hidden="true">{String(i + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}</p>
                 <h3 class="c-work__name c-work__name--large">{p.title}</h3>
                 <dl class="c-work__meta">
                   <div><dt>{w.kindLabel}</dt><dd>{p.kind}</dd></div>
@@ -71,20 +98,20 @@ const items = projects.map((p) => ({ ...p, ...w.projects[p.slug] }));
                 <p class="c-work__desc">{p.desc}</p>
                 <ul class="c-work__chips">{p.tags.map((tag) => <li>{tag}</li>)}</ul>
                 {p.url && (
-                  <a class="c-button c-button--ink" href={p.url} target="_blank" rel="noopener noreferrer" tabindex={i === 0 ? undefined : -1}>
+                  <a class="c-button c-button--brush" href={p.url} target="_blank" rel="noopener noreferrer" tabindex={i === 0 ? undefined : -1}>
                     {w.visit} {p.title} ↗
                   </a>
                 )}
               </article>
             ))
           }
+          <span class="c-poster__tape" style="top: -12px; left: 40%" aria-hidden="true"></span>
         </div>
         <ol class="c-work__markers">
           {
             items.map((p, i) => (
               <li>
                 <button class:list={['c-work__marker', { 'is-active': i === 0 }]} type="button" aria-pressed={i === 0 ? 'true' : 'false'}>
-                  <span class="c-work__index">{String(i + 1).padStart(2, '0')}</span>
                   {p.title}
                 </button>
               </li>

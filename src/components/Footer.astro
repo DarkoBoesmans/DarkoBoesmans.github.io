@@ -1,6 +1,9 @@
 ---
-// Site footer: copyright, legal links and a back-to-top link.
+// Footer: het laatste vel op de muur. Een inktstrook met gescheurde rand: bovenaan wie ik ben en drie
+// kolommen links (op deze site, elders, juridisch), rechts een grote houtsnede van een drukkerij uit 1568
+// in papierkleur, onderaan afgesneden door de rand van het vel (components/_woodcut.scss). De drukker maakte toen wat ik nu op het web maak.
 import { t, legalPages, type Lang } from '../i18n';
+import Mark from './Mark.astro';
 
 interface Props {
   lang: Lang;
@@ -8,17 +11,68 @@ interface Props {
 
 const { lang } = Astro.props;
 const d = t(lang);
+const f = d.footer;
 const year = new Date().getFullYear();
+const home = `/${lang}/`;
+const site = [
+  { label: d.nav.work, href: `${home}#work` },
+  { label: f.path, href: `${home}#route` },
+  { label: d.nav.about, href: `${home}#about` },
+  { label: d.nav.contact, href: `${home}#contact` },
+];
+const elsewhere = [
+  { label: 'GitHub', href: 'https://github.com/DarkoBoesmans' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/darkoboesmans' },
+  { label: 'Mail', href: 'mailto:darkoboesmans@gmail.com' },
+];
 ---
 
 <footer class="c-footer">
-  <div class="o-container c-footer__inner">
-    <p class="c-footer__copy">© {year} Darko Boesmans. {d.footer.rights}</p>
-    <nav aria-label={d.footer.label}>
-      <ul class="c-footer__list">
-        {legalPages.map((page) => <li><a class="c-footer__link" href={`/${lang}/${page}/`}>{d.legal[page]}</a></li>)}
-      </ul>
+  <div class="c-footer__grid">
+  <div class="c-footer__top">
+    <div class="c-footer__who">
+      <a class="c-footer__home" href={home}><span class="c-snipe c-snipe--mark"><Mark /></span><span class="c-footer__name"><span>Darko</span><span>Boesmans</span></span></a>
+      <p class="c-footer__role">{f.role}</p>
+    </div>
+    <nav class="c-footer__cols" aria-label={f.site}>
+      <div>
+        <h2 class="c-footer__head">{f.site}</h2>
+        <ul>{site.map((l) => <li><a class="c-footer__link" href={l.href}>{l.label}<span class="c-footer__arrow" aria-hidden="true">↑</span></a></li>)}</ul>
+      </div>
+      <div>
+        <h2 class="c-footer__head">{f.elsewhere}</h2>
+        <ul>
+          {
+            elsewhere.map((l) => (
+              <li>
+                <a
+                  class="c-footer__link"
+                  href={l.href}
+                  target={l.href.startsWith('http') ? '_blank' : undefined}
+                  rel={l.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                >
+                  {l.label}<span class="c-footer__arrow c-footer__arrow--out" aria-hidden="true">↗</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div>
+        <h2 class="c-footer__head">{f.label}</h2>
+        <ul>{legalPages.map((page) => <li><a class="c-footer__link" href={`/${lang}/${page}/`}>{d.legal[page]}<span class="c-footer__arrow c-footer__arrow--next" aria-hidden="true">→</span></a></li>)}</ul>
+      </div>
     </nav>
-    <a class="c-footer__link" href={`/${lang}/#top`}>{d.footer.top}</a>
+    <p class="c-footer__credit">{f.credit}</p>
+  </div>
+
+  <figure class="c-footer__print">
+    <span class="c-woodcut c-footer__cut" style="--cut: url('/images/woodcuts/printer.webp')" aria-hidden="true"></span>
+  </figure>
+  </div>
+
+  <div class="c-footer__bottom">
+    <p class="c-footer__copy">© {year} Darko Boesmans. {f.rights}</p>
+    <a class="c-footer__link" href={`${home}#top`}>{f.top}<span class="c-footer__arrow" aria-hidden="true">↑</span></a>
   </div>
 </footer>

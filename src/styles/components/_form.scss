@@ -1,4 +1,4 @@
-// Form: square chips (real checkboxes, keyboard and screen reader friendly), a framed text field.
+// Formulier: keuzes als stempels (echte checkboxes), een omkaderd tekstveld. Staat op papier (_contact.scss).
 @use '../settings/tokens' as *;
 @use '../tools/mixins' as *;
 
@@ -36,9 +36,12 @@
     align-items: center;
     min-height: 44px;
     padding: 0 16px;
-    border: 2px solid var(--ink);
-    font-size: 15px;
-    font-weight: 500;
+    border: 4px double var(--ink);
+
+    @include mono(14px);
+
+    font-weight: 700;
+    text-transform: uppercase;
     transition:
       background-color $switch $ease,
       color $switch $ease;
@@ -49,8 +52,9 @@
   }
 
   &__check:checked + &__chip-label {
-    background: var(--ink);
-    color: var(--paper);
+    border-color: var(--red);
+    background: var(--red);
+    color: var(--poster);
   }
 
   &__check:focus-visible + &__chip-label {
@@ -79,12 +83,17 @@
     }
 
     &:focus-visible {
-      outline: 3px solid var(--work);
+      outline: 3px solid var(--red);
       outline-offset: 0;
     }
 
+    // Fout: rode rand en één keer kort schudden (de laatste uitslag kleiner), naast de foutmelding in woorden.
     &[aria-invalid='true'] {
-      border-color: var(--about); // brown: the palette has no red
+      border-color: var(--red);
+
+      @media (prefers-reduced-motion: no-preference) {
+        animation: c-form-shake 320ms $ease;
+      }
     }
   }
 
@@ -96,7 +105,7 @@
     font-weight: 600;
 
     svg {
-      color: var(--about);
+      color: var(--red);
     }
   }
 
@@ -113,4 +122,11 @@
   .c-button {
     align-self: flex-start;
   }
+}
+
+@keyframes c-form-shake {
+  20% { translate: -6px 0; }
+  45% { translate: 5px 0; }
+  70% { translate: -3px 0; }
+  100% { translate: 0 0; }
 }
